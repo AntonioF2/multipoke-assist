@@ -15,7 +15,7 @@ from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 API = "https://chromewebstore.googleapis.com"
-FILES = ("ativar.html", "ativar.js", "avisos.js", "autocaptura.js", "objetos-loot.js", "objetos-loja.js", "dados-hunts.js", "combate-hunts.js", "analise-hunts.js", "troca-hunts.js", "testes-hunts.js", "tierlist.js", "pokedex.js", "lives.js", "gerenciar-lives.js", "observar-live.js", "loja.js", "barra.js", "banco-hunts.js", "dragonite.png", "icone-128.png")
+FILES = ("economia.js", "avisos.js", "objetos-loot.js", "objetos-loja.js", "dados-hunts.js", "combate-hunts.js", "analise-hunts.js", "troca-hunts.js", "testes-hunts.js", "tierlist.js", "pokedex.js", "lives.js", "gerenciar-lives.js", "observar-live.js", "loja.js", "barra.js", "banco-hunts.js", "dragonite.png", "icone-128.png")
 UPLOAD_RUNNING = {"IN_PROGRESS", "UPLOAD_IN_PROGRESS"}
 
 
@@ -31,7 +31,7 @@ def version_parts(version):
 def package(output):
     manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
     version_parts(manifest["version"])
-    # A loja atribui o ID. A chave local continua disponível para o lançador de desenvolvimento.
+    # A loja atribui o ID. A chave local preserva a identidade de instalações existentes.
     manifest.pop("key", None)
     with ZipFile(output, "w", ZIP_DEFLATED) as archive:
         archive.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")

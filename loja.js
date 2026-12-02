@@ -295,14 +295,12 @@
       .acoes-loja { position: sticky; bottom: 0; z-index: 2; display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 12px 14px;
         background: var(--papel); border-top: 1px solid var(--borda); box-shadow: 0 -4px 12px #22375405; }
-      #alternar, #alternar-captura, #troca-alternar { display: block; width: 100%; padding: 10px 12px;
+      #alternar, #troca-alternar { display: block; width: 100%; padding: 10px 12px;
         border-radius: 8px; font-size: 12px; font-weight: 750; }
       #alternar, #troca-alternar { background: var(--azul); border: 1px solid var(--azul); color: #fff; }
       #alternar:hover, #troca-alternar:hover { background: #314f76; }
-      #alternar-captura { background: #f0eafa; color: #653993; border: 1px solid #ded0ef; }
-      #alternar-captura:hover { background: #e6dbf5; }
-      #alternar-captura[aria-pressed="true"] { background: #705096; border-color: #705096; color: #fff; }
-      #alternar-captura[aria-pressed="true"]:hover { background: #5f4184; }
+      .acoes-loja > a { align-self: center; text-align: center; color: #284783; font-weight: 600; }
+      .opcoes-jogo { margin: 8px 0; }
       #mensagem { grid-column: 1 / -1; display: flex; align-items: center; margin: 3px 0 0; color: var(--muted);
         font-size: 11px; line-height: 1.6; }
       #hunt-exportar, #hunt-importar { padding: 7px 10px; border: 1px solid #cfd8e5; border-radius: 7px;
@@ -327,45 +325,19 @@
       .tier-apresentacao { padding: 16px; background: var(--azul); color: #fff; border-radius: 12px; }
       .tier-apresentacao > span { color: #b9cbe3; font-size: 9px; font-weight: 700; letter-spacing: .14em; }
       .tier-apresentacao h3 { margin: 4px 0 6px; font-size: 20px; letter-spacing: -.4px; }
-      .tier-apresentacao p { margin: 0 0 10px; color: #d4dfef; font-size: 11px; }
       .tier-apresentacao a { color: #f3d174; font-size: 11px; text-underline-offset: 3px; }
-      #tierlist-busca { width: 100%; margin-top: 14px; font-size: 12px; }
-      #tierlist-ranks { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: 10px; }
-      #tierlist-ranks button { min-width: 0; padding: 6px 2px; border: 1px solid var(--borda);
-        border-radius: 7px; background: #fff; color: var(--muted); font-size: 11px; font-weight: 700; }
-      #tierlist-ranks button:hover { border-color: #91a5c0; }
-      #tierlist-ranks button[aria-pressed="true"] { background: var(--azul); border-color: var(--azul); color: #fff; }
-      #tierlist-status { margin: 9px 0 12px; color: var(--muted); font-size: 11px; }
-      #tierlist-tentar { padding: 8px 12px; margin-bottom: 12px; border: 1px solid var(--azul);
-        border-radius: 7px; background: var(--azul); color: #fff; font-size: 12px; }
-      #tierlist-lista { display: grid; gap: 12px; }
-      .tier-grupo { border: 1px solid var(--borda); border-top: 3px solid var(--rank-cor);
-        border-radius: 11px; background: #fff; overflow: hidden; }
-      .tier-grupo[data-rank="SS"], .tier-equipe[data-rank="SS"], .tier-membro[data-rank="SS"] { --rank-cor: #7951aa; --rank-fundo: #f1eafa; }
-      .tier-grupo[data-rank="S"], .tier-equipe[data-rank="S"], .tier-membro[data-rank="S"] { --rank-cor: #97701c; --rank-fundo: #fff4d7; }
-      .tier-grupo[data-rank="A"], .tier-equipe[data-rank="A"], .tier-membro[data-rank="A"] { --rank-cor: #ae4857; --rank-fundo: #fff0f1; }
-      .tier-grupo[data-rank="B"], .tier-equipe[data-rank="B"], .tier-membro[data-rank="B"] { --rank-cor: #426fa6; --rank-fundo: #edf3fc; }
-      .tier-grupo[data-rank="C"], .tier-equipe[data-rank="C"], .tier-membro[data-rank="C"] { --rank-cor: #317e75; --rank-fundo: #eaf6f3; }
-      .tier-grupo[data-rank="D"], .tier-equipe[data-rank="D"], .tier-membro[data-rank="D"] { --rank-cor: #68778d; --rank-fundo: #f1f4f8; }
-      .tier-cabecalho { display: flex; align-items: center; gap: 10px; padding: 10px 12px;
-        border-bottom: 1px solid var(--borda); }
       .tier-selo { display: grid; place-items: center; width: 36px; height: 36px;
         border-radius: 9px; background: var(--rank-fundo); color: var(--rank-cor); font-size: 17px; font-weight: 850; }
-      .tier-cabecalho h4 { margin: 0; font-size: 13px; }
-      .tier-contador { margin-left: auto; color: var(--muted); font-size: 11px; }
-      .tier-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px; padding: 10px; }
       .tier-pokemon { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0;
         padding: 2px 2px 7px; border: 1px solid transparent; border-radius: 8px; background: #f7f9fc;
         color: var(--azul); text-decoration: none; }
       .tier-pokemon:hover { background: var(--rank-fundo); border-color: var(--rank-cor); }
       .tier-pokemon:focus-visible, .tier-apresentacao a:focus-visible { outline: 2px solid #6286b6; outline-offset: 2px; }
-      .tier-pokemon[hidden] { display: none; }
       .tier-icone { display: grid; place-items: center; width: 56px; height: 56px; }
       .tier-icone img { width: 56px; height: 56px; object-fit: contain; image-rendering: pixelated; }
       .tier-icone.sem-icone::after { content: attr(data-numero); color: var(--muted); font-size: 11px; }
       .tier-nome { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         font-size: 10px; font-weight: 550; }
-      .tier-vazio { margin: 0; padding: 0 12px 12px; font-size: 11px; color: var(--muted); }
       .tier-equipe { --rank-cor: #68778d; --rank-fundo: #f1f4f8; margin-top: 12px; padding: 12px;
         background: #fff; border: 1px solid var(--borda); border-left: 3px solid var(--rank-cor); border-radius: 11px; }
       .tier-equipe-cabecalho { display: flex; align-items: center; gap: 10px; }
@@ -375,6 +347,11 @@
       #tierlist-equipe-membros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
       #tierlist-equipe-membros:empty { display: none; }
       .tier-membro { --rank-cor: #68778d; --rank-fundo: #f1f4f8; min-height: 96px; justify-content: center; }
+      :is(.tier-equipe, .tier-membro)[data-rank="SS"] { --rank-cor: #7951aa; --rank-fundo: #f1eafa; }
+      :is(.tier-equipe, .tier-membro)[data-rank="S"] { --rank-cor: #97701c; --rank-fundo: #fff4d7; }
+      :is(.tier-equipe, .tier-membro)[data-rank="A"] { --rank-cor: #ae4857; --rank-fundo: #fff0f1; }
+      :is(.tier-equipe, .tier-membro)[data-rank="B"] { --rank-cor: #426fa6; --rank-fundo: #edf3fc; }
+      :is(.tier-equipe, .tier-membro)[data-rank="C"] { --rank-cor: #317e75; --rank-fundo: #eaf6f3; }
       .tier-membro .tier-nome { font-size: 11px; }
       .tier-membro-rank { max-width: 100%; padding: 1px 7px; border-radius: 5px; font-size: 10px; font-weight: 700; text-align: center;
         color: var(--rank-cor); background: var(--rank-fundo); }
@@ -447,11 +424,11 @@
           <label class="campo reserva"><span>Reserva de Pokédollars</span>
             <span class="entrada-moeda"><span aria-hidden="true">$</span><input id="reserva" type="number" min="0" max="999999999" value="200"></span>
           </label>
-          <p class="nota">Os itens escolhidos também são selecionados para uso no Auto Helper.</p>
+          <p class="nota">Escolha no Auto Helper quais itens o jogo deve usar. Aqui você configura a compra.</p>
         </section>
         <section class="bloco-config" aria-labelledby="titulo-loot">
           <h3 id="titulo-loot" class="titulo-bloco">${icone("loot")}Venda de loot</h3>
-          <p class="descricao">Defina os itens que podem ser vendidos.</p>
+          <p class="descricao">Venda itens do inventário aceitos pela Loja NPC. O loot comum das hunts já entra como Pokédollars.</p>
           <label class="campo"><span>Venda automática</span><select id="modo-venda">
             <option value="">Desligada</option>
             <option value="marcados">Somente marcados para venda</option>
@@ -483,9 +460,21 @@
       </fieldset>
       <div class="acoes-loja">
         <button id="alternar" type="button">Iniciar loja</button>
-        <button id="alternar-captura" type="button" aria-label="Autocaptura de Pokémon" aria-pressed="false">Autocaptura desligada</button>
+        <a id="abrir-auto-catch" href="https://multipoke.io/pokepedia/guias/auto-helper" target="_blank" rel="noopener noreferrer">Captura no Auto Helper ↗</a>
         <p id="mensagem" class="pokebola-status" role="status">Configure os itens que deseja comprar, vender ou proteger.</p>
       </div>
+      <details class="regras opcoes-jogo">
+        <summary>Modo economia e avisos</summary>
+        <div class="conteudo-regras">
+          <label class="opcao-check"><input id="acompanhar-economia" type="checkbox"> Acompanhar o fim da caçada no modo economia</label>
+          <label class="opcao-check"><input id="avisos-ofertas" type="checkbox"> Fechar ofertas de entrada</label>
+          <label class="opcao-check"><input id="avisos-capturas" type="checkbox"> Fechar avisos de captura especial</label>
+          <label class="opcao-check"><input id="avisos-holo" type="checkbox"> Fechar avisos Holo</label>
+          <label class="opcao-check"><input id="avisos-shiny" type="checkbox"> Fechar avisos Shiny</label>
+          <label class="opcao-check"><input id="avisos-itens" type="checkbox"> Fechar avisos de itens</label>
+          <label class="opcao-check"><input id="avisos-sistema" type="checkbox"> Fechar avisos do sistema, incluindo Pontos Dex</label>
+        </div>
+      </details>
       </section>
       <section id="aba-hunts" aria-labelledby="abrir-hunts" hidden>
         <header class="secao-intro"><span class="secao-emblema">${icone("hunt")}</span>
@@ -508,16 +497,21 @@
         <h3>Estimativas para seu nível</h3>
         <div class="hunt-resumo resumo-xp"><strong>${icone("xp")}Melhor estimativa de XP do treinador</strong><span id="hunt-estimativa-xp"></span></div>
         <p><small id="hunt-bonus-xp"></small></p>
-        <div class="hunt-resumo resumo-drops"><strong>${icone("loot")}Melhor estimativa de drops</strong><span id="hunt-estimativa-drops"></span></div>
+        <label class="campo"><span>Bônus total de XP da guilda (%)</span>
+          <input id="hunt-guilda-xp" type="number" min="0" max="25" step="any" placeholder="Opcional para VIP"
+            aria-describedby="hunt-guilda-ajuda">
+        </label>
+        <small id="hunt-guilda-ajuda">Use o total informado pela guilda quando ele estiver indisponível para leitura.</small>
+        <div class="hunt-resumo resumo-drops"><strong>${icone("loot")}Melhor estimativa de renda bruta</strong><span id="hunt-estimativa-renda"></span></div>
         <p><small id="hunt-estimativa-status"></small></p>
         <details class="regras">
           <summary>Comparar hunts e golpes</summary>
           <p id="hunt-comparacao" tabindex="0"></p>
         </details>
-        <p><small>Ritmo estimado com tipos e golpes de poder fixo. Atributos de referência e encontros da Pokepédia. XP base da PokéAPI.</small></p>
+        <p><small>Renda bruta estimada por abate. Custos, capturas e itens especiais ficam à parte. Ritmo estimado com tipos e golpes de poder fixo. Atributos de referência e encontros da Pokepédia. XP base da PokéAPI.</small></p>
         <h3>Ganhos medidos no jogo</h3>
         <div class="hunt-resumo resumo-xp"><strong>${icone("xp")}Melhor XP/h medido</strong><span id="hunt-melhor-xp"></span></div>
-        <div class="hunt-resumo resumo-drops"><strong>${icone("loot")}Melhor drops/h medido</strong><span id="hunt-melhor-drops"></span></div>
+        <div class="hunt-resumo resumo-drops"><strong>${icone("loot")}Melhor renda em moedas por hora</strong><span id="hunt-melhor-renda"></span></div>
         <p id="hunt-medicao" role="status"></p>
         <details class="regras">
           <summary>Histórico da mesma equipe</summary>
@@ -527,7 +521,7 @@
           <input id="hunt-arquivo" type="file" accept=".json,application/json" hidden>
           <p id="hunt-backup-status" role="status"></p>
         </details>
-        <p><small>Tempo medido pelo Registro da Caçada. O histórico pertence ao time e permanece salvo ao fechar o navegador; subir de nível não reinicia a coleta. Drops/h representa o valor dos itens no Registro da Caçada.</small></p>
+        <p><small>Tempo medido pelo Registro da Caçada. O histórico pertence ao time e permanece salvo ao fechar o navegador; subir de nível não reinicia a coleta. A renda medida corresponde às moedas recebidas na caçada. O histórico sinaliza medições antigas de drops.</small></p>
       </section>
       <section id="aba-troca" aria-labelledby="abrir-troca" hidden>
         <header class="secao-intro"><span class="secao-emblema">${icone("grind")}</span>
@@ -550,7 +544,7 @@
         <small id="dex-treinador">Aguardando um treinador.</small>
         <input id="dex-busca" type="search" placeholder="Buscar Pokémon por nome ou número" aria-label="Buscar Pokémon para melhoria automática" autocomplete="off">
         <div id="dex-resultados" aria-label="Resultados da busca"></div>
-        <p><small>Use os Pontos Dex da espécie em melhorias permanentes. Marque apenas um bônus e ative o Pokémon. Marcar outro substitui o anterior. Editar a opção desativa a automação até uma nova ativação.</small></p>
+        <p><small>Use os Pontos Dex da espécie em melhorias permanentes. Escolha um bônus e ative o Pokémon. Editar a opção exige nova ativação. Loot aumenta a chance de itens elegíveis, como stones e Feromônios.</small></p>
         <p id="dex-status" role="status">Nenhum Pokémon é ativado por padrão.</p>
         <div id="dex-regras"></div>
       </section>
@@ -558,9 +552,8 @@
         <div class="tier-apresentacao">
           ${icone("rank")}
           <span>POKEPÉDIA · RANKS OFICIAIS</span>
-          <h3>Tierlist de Pokémon</h3>
-          <p>Explore os ranks e clique em um Pokémon para abrir sua ficha.</p>
-          <a href="https://multipoke.io/pokepedia/guias/ranks" target="_blank" rel="noopener noreferrer">Como funcionam os ranks ↗</a>
+          <h3>Ranks da equipe</h3>
+          <a href="https://multipoke.io/pokepedia/pokemon" target="_blank" rel="noopener noreferrer">Buscar espécies e filtrar por rank na Pokepédia ↗</a>
         </div>
         <section id="tierlist-equipe" class="tier-equipe" aria-labelledby="tierlist-equipe-titulo">
           <div class="tier-equipe-cabecalho">
@@ -575,11 +568,8 @@
               A média é arredondada para o rank mais próximo, com 0,5 para cima. Cálculo da extensão com base nos ranks das espécies.</p>
           </details>
         </section>
-        <input id="tierlist-busca" type="search" placeholder="Nome ou número na Pokédex" aria-label="Buscar Pokémon por nome ou número" autocomplete="off">
-        <div id="tierlist-ranks" role="group" aria-label="Filtrar Pokémon por rank"></div>
-        <p id="tierlist-status" role="status">Abra esta aba para consultar os ranks.</p>
+        <p id="tierlist-status" role="status"></p>
         <button id="tierlist-tentar" type="button" hidden>Tentar novamente</button>
-        <div id="tierlist-lista" aria-busy="false"></div>
       </section>
     </details>`;
   document.body.append(painel);
@@ -606,23 +596,16 @@
     });
   }
   configurarArraste(painel, campo("cabecalho"), campo("arrastar"));
-  const botaoCaptura = campo("alternar-captura");
-  const raiz = document.documentElement;
-  const comandoCaptura = detail => document.dispatchEvent(new CustomEvent("multipoke:autocaptura", { detail }));
-  function atualizarBotaoCaptura() {
-    const estado = raiz.dataset.multipokeAutocaptura;
-    const rotulos = {
-      ativa: "Autocaptura ligada",
-      "sem-bolas": "Autocaptura pausada · Poké Bola selecionada sem estoque",
-      "aguardando-estoque": "Autocaptura pausada · aguardando leitura do estoque",
-      "aguardando-bola": "Autocaptura pausada · aguardando equipar a Poké Bola de reposição",
-    };
-    botaoCaptura.setAttribute("aria-pressed", String(Object.hasOwn(rotulos, estado)));
-    botaoCaptura.textContent = rotulos[estado] ?? "Autocaptura desligada";
-  }
-  botaoCaptura.addEventListener("click", () => comandoCaptura("alternar"));
-  new MutationObserver(atualizarBotaoCaptura).observe(raiz, { attributeFilter: ["data-multipoke-autocaptura"] });
-  atualizarBotaoCaptura();
+  campo("abrir-auto-catch").addEventListener("click", evento => {
+    const nativo = document.querySelector("#helper-auto-catch:not(:disabled)");
+    if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey ||
+        document.getElementById("trainer-vip-status")?.dataset.active !== "true" ||
+        !nativo?.checkVisibility({ visibilityProperty: true }) || jogo("#drawer.open, dialog[open], #game-shell[inert]")) return;
+    evento.preventDefault();
+    nativo.click();
+  });
+  configurarEconomia(campo("acompanhar-economia"));
+  configurarAvisos(campo);
   const informar = mensagem => escrever(campo("mensagem"), mensagem);
   const camposCompra = [...tiposCompra.flatMap(tipo => [tipo, `${tipo}-min`, `${tipo}-qtd`]), "reserva"];
   const camposPokemon = ["pokemon-qualidade", "pokemon-iv", "pokemon-condicao"];
@@ -634,6 +617,7 @@
   let estoqueLoot = new Map();
   let catalogo;
   let proximaConsultaCatalogo = 0;
+  let catalogoPublicoLido = false;
   let sessao = null;
   let ocupada = false;
   let estoqueLido = false;
@@ -652,7 +636,7 @@
   }
 
   async function carregarCatalogo() {
-    if (catalogo || Date.now() < proximaConsultaCatalogo) return;
+    if (catalogoPublicoLido || Date.now() < proximaConsultaCatalogo) return;
     proximaConsultaCatalogo = Date.now() + 60_000;
     const resposta = await fetch("/pokepedia/itens", {
       credentials: "omit", redirect: "error", signal: AbortSignal.timeout(8000),
@@ -677,6 +661,7 @@
     // Completa entradas ausentes sem substituir o preço já conferido na loja ou nos objetos.
     catalogo ??= new Map();
     for (const [chave, item] of itens) if (!catalogo.has(chave)) catalogo.set(chave, item);
+    catalogoPublicoLido = true;
   }
 
   const chaveLoot = (id, nome) => /^id:\d+$/.test(id) ? id : `${id}:${normalizar(nome)}`;
@@ -721,13 +706,6 @@
   });
   document.dispatchEvent(new Event("multipoke:consultar-objetos-loja"));
 
-  function publicarReposicao() {
-    raiz.dataset.multipokeTreinadorReposicao = treinadorConfigurado;
-    for (const tipo of tiposCompra) {
-      raiz.setAttribute(`data-multipoke-${tipo}-reposicao`, escolhasCompra.get(tipo) ?? "");
-    }
-  }
-
   function carregarCompras() {
     for (const id of camposCompra) {
       const controle = campo(id);
@@ -742,7 +720,6 @@
         if (!controle.value || !controle.validity.valid) controle.value = controle.defaultValue;
       }
     }
-    publicarReposicao();
   }
 
   function carregarRegras() {
@@ -824,10 +801,11 @@
       }
     }
     if (loja().querySelector('[data-bag-sale-tab="loot"][aria-selected="true"], .loot-filters')) {
-      const tamanho = catalogo?.size;
+      const anterior = estoqueLoot;
       estoqueLoot = new Map(pilhas().map(item => [item.chave, item.estoque]));
-      if (catalogo?.size !== tamanho) mostrarCatalogo();
-      for (const rotulo of campo("loot").querySelectorAll("[data-estoque-loot]")) atualizarRotuloLoot(rotulo);
+      if (estoqueLoot.size !== anterior.size || [...estoqueLoot].some(([chave, quantidade]) => anterior.get(chave) !== quantidade)) {
+        mostrarCatalogo();
+      }
     }
     const gold = saldo();
     escrever(campo("estoque-status"), Number.isFinite(gold) ? `Saldo na loja: ${formatar(gold)} Pokédollars.`
@@ -865,8 +843,12 @@
     const busca = normalizar(campo("buscar-loot").value.trim()).replace(/^#/, "");
     const modo = campo("modo-venda").value || "baratos";
     const linhas = document.createDocumentFragment();
-    for (const [chave, item] of catalogo) {
-      if (busca && !item.id.includes(busca) && !normalizar(item.nome).includes(busca)) continue;
+    const itens = [...catalogo].filter(([chave, item]) => busca
+      ? item.id.includes(busca) || normalizar(item.nome).includes(busca)
+      : estoqueLoot.has(chave) || regrasLoot.has(chave));
+    itens.sort(([a, itemA], [b, itemB]) => Number(estoqueLoot.has(b)) - Number(estoqueLoot.has(a)) ||
+      itemA.nome.localeCompare(itemB.nome, "pt-BR"));
+    for (const [chave, item] of itens) {
       const linha = document.createElement("div");
       linha.className = "regra-loot";
       const nome = document.createElement("span");
@@ -880,7 +862,8 @@
         <label><input type="checkbox">Permitir venda</label>
         <label><input type="checkbox">Bloquear venda</label>`;
       const [permitir, bloquear] = controles.querySelectorAll("input");
-      permitir.disabled = bloquear.disabled = !item.vendavel;
+      permitir.disabled = !item.vendavel;
+      bloquear.disabled = !item.vendavel && !regrasLoot.has(chave);
       permitir.setAttribute("aria-label", `Permitir venda de ${item.nome} #${item.id}`);
       bloquear.setAttribute("aria-label", `Bloquear venda de ${item.nome} #${item.id}`);
       const atualizar = () => {
@@ -888,7 +871,7 @@
         bloquear.checked = regrasLoot.get(chave) === "proteger";
       };
       const salvar = regra => {
-        if (item.vendavel && treinador() === treinadorConfigurado) {
+        if ((item.vendavel || regrasLoot.has(chave)) && treinador() === treinadorConfigurado) {
           if (regra) regrasLoot.set(chave, regra);
           else regrasLoot.delete(chave);
           try { localStorage.setItem(chaveRegras(), JSON.stringify(Object.fromEntries(regrasLoot))); }
@@ -904,7 +887,8 @@
       linhas.append(linha);
     }
     if (linhas.childElementCount) lista.replaceChildren(linhas);
-    else lista.textContent = "Nenhum loot corresponde à busca.";
+    else lista.textContent = busca ? "Nenhum item corresponde à busca."
+      : "Nenhum item vendável encontrado no estoque. Busque por nome ou ID para consultar o catálogo.";
   }
 
   function abaLoja(tipo) {
@@ -1208,10 +1192,10 @@
     const topo = rolagem.scrollTop;
     const lote = new Map();
     const treinadorDaVenda = treinador();
-    const continuaVenda = () => continua() && objetosDaLoja() && loja() === layout && !modal();
+    const continuaVenda = () => !selecaoManual && continua() && objetosDaLoja() && loja() === layout && !modal();
     let selecaoManual = false;
     const registrarSelecaoManual = event => {
-      if (event.isTrusted && event.target.closest(".pokemon-sale-row .depot-check, [data-select-filtered-sale-pokemon], [data-clear-sale-selection]")) {
+      if (event.isTrusted && event.target.closest(".pokemon-sale-row .depot-check, [data-sale-select], [data-select-filtered-sale-pokemon], [data-clear-sale-selection]")) {
         selecaoManual = true;
       }
     };
@@ -1325,11 +1309,6 @@
 
   function definirSessao(configuracao) {
     sessao = configuracao && { ...configuracao, proximas: new Map(), avisos: new Map() };
-    raiz.dataset.multipokeTreinadorReposicaoAtiva = sessao?.compras.length ? sessao.treinador : "";
-    for (const tipo of tiposCompra) {
-      const regra = sessao?.compras.find(regra => regra.tipo === tipo);
-      raiz.setAttribute(`data-multipoke-${tipo}-reposicao-ativa`, regra?.id ?? "");
-    }
     try {
       if (configuracao) sessionStorage.setItem(chaveSessao, JSON.stringify(configuracao));
       else sessionStorage.removeItem(chaveSessao);
@@ -1413,7 +1392,7 @@
     const compras = atual.compras;
     const modoVenda = atual.modoVenda;
     const podeVenderPokemon = atual.filtroPokemon;
-    if (modoVenda && !catalogo && Date.now() >= proximaConsultaCatalogo) {
+    if (modoVenda && !catalogoPublicoLido && Date.now() >= proximaConsultaCatalogo) {
       void carregarCatalogo().then(mostrarCatalogo).catch(() => {});
     }
     atualizarIndicador();
@@ -1466,6 +1445,7 @@
       treinadorConfigurado = nome;
       estoqueLido = false;
       estoqueLoot.clear();
+      estoqueLoot.clear();
       carregarCompras();
       carregarRegras();
       for (const id of camposPokemon) {
@@ -1483,7 +1463,6 @@
           campo(`${tipo}-min`).value = minimo;
           campo(`${tipo}-qtd`).value = qtd;
         }
-        publicarReposicao();
         campo("reserva").value = config.reserva;
         if (config.filtroPokemon) {
           campo("pokemon-qualidade").value = String(config.filtroPokemon.qualidade ?? "").replace(".", ",");
@@ -1500,7 +1479,7 @@
     const nome = treinador();
     if (!nome) return;
     sincronizarTreinador(nome);
-    if (!catalogo && Date.now() >= proximaConsultaCatalogo) {
+    if (!catalogoPublicoLido && Date.now() >= proximaConsultaCatalogo) {
       void carregarCatalogo().catch(() => {}).finally(mostrarCatalogo);
     }
     const foco = interfaceLoja.activeElement ?? document.activeElement;
@@ -1535,7 +1514,6 @@
       if (!treinadorConfigurado || treinador() !== treinadorConfigurado) return;
       if (seletor) escolhasCompra.set(id, controle.value);
       else if (!controle.value || !controle.validity.valid) return;
-      if (seletor) publicarReposicao();
       try { localStorage.setItem(chaveCompra(id), controle.value); }
       catch { /* A configuração continua disponível nesta aba. */ }
     });

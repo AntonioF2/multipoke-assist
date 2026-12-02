@@ -305,14 +305,19 @@ function criarPokedexAutomatica(campo, { treinador, normalizar, podeInteragir })
         return { tipo, botao, incremento, custo };
       }).filter(item => item.botao && item.incremento > 0 && normalizar(item.custo ?? "") === "1 ponto dex");
       const escolha = escolhas[0];
-      if (!escolha) { notas.set(regra.id, "Melhorias selecionadas indisponíveis ou limite atingido no jogo."); return; }
+      if (!escolha || Object.values(antes.bonus).reduce((soma, valor) => soma + valor, escolha.incremento) > 6.00001) {
+        notas.set(regra.id, "Melhoria indisponível ou limite conjunto de 6% atingido.");
+        return;
+      }
       reserva = await enviar("dex-reservar", { id: regra.id, revisao: regra.revisao, categoria: escolha.tipo, token: crypto.randomUUID() }, nome);
       if (!reserva) return;
       if (dono === nome) { regras = regras.map(item => item.id === reserva.id ? reserva : item); mostrarRegras(); }
       const atual = (await enviar("dex-listar", {}, nome)).find(item => item.id === regra.id);
+      const leituraAtual = lerDetalhe(regra.id);
       if (treinador() !== nome || inicio !== interacoes || document.hidden || !document.hasFocus() ||
           !atual?.ativa || atual.pendente?.token !== reserva.pendente.token || atual.tipos.length !== 1 || !atual.tipos.includes(escolha.tipo) ||
-          document.querySelector("dialog[open], #connection-screen:not([hidden])") || lerDetalhe(regra.id)?.detalhe !== antes.detalhe ||
+          document.querySelector("dialog[open], #connection-screen:not([hidden])") || leituraAtual?.detalhe !== antes.detalhe ||
+          leituraAtual.pontos !== antes.pontos || Object.keys(categorias).some(tipo => leituraAtual.bonus[tipo] !== antes.bonus[tipo]) ||
           escolha.botao.matches(":disabled, [aria-disabled='true']") || !escolha.botao.isConnected) return;
       escolha.botao.click();
       confirmouClique = true;
@@ -322,7 +327,8 @@ function criarPokedexAutomatica(campo, { treinador, normalizar, podeInteragir })
             document.querySelector("#connection-screen:not([hidden]), dialog[open]")) break;
         const depois = lerDetalhe(regra.id);
         if (!depois) break;
-        if (Math.abs(depois.bonus[escolha.tipo] - antes.bonus[escolha.tipo] - escolha.incremento) < 0.00001 &&
+        if (depois.pontos === antes.pontos - 1 &&
+            Math.abs(depois.bonus[escolha.tipo] - antes.bonus[escolha.tipo] - escolha.incremento) < 0.00001 &&
             Object.keys(categorias).filter(tipo => tipo !== escolha.tipo).every(tipo => depois.bonus[tipo] === antes.bonus[tipo])) {
           confirmada = true;
           await guardarProgresso(regra, nome);

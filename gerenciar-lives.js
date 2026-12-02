@@ -103,11 +103,12 @@ const gerenciadorLives = (() => {
     const resposta = await fetch("/api/live", { credentials: "same-origin", cache: "no-store", signal: AbortSignal.timeout(12000) });
     if (!resposta.ok) return null;
     const dados = await resposta.json();
-    if (!Array.isArray(dados.channels) || dados.stale === true) return null;
+    if (!Array.isArray(dados.channels) || dados.stale === true || dados.providerStale?.twitch === true) return null;
     return dados.channels.filter(item => item?.available !== false).map(item => {
       const canal = String(item.channelId ?? item.providerUserId ?? "");
       const plataforma = item.provider ?? "twitch";
-      return { canal, plataforma, nome: String(item.displayName || item.login || canal).slice(0, 120) };
+      const recompensa = item.viewerRewardsAvailable === true && item.stale !== true;
+      return { canal, plataforma, recompensa, nome: String(item.displayName || item.login || canal).slice(0, 120) };
     }).filter(item => /^[A-Za-z0-9_-]{1,100}$/.test(item.canal) && ["twitch", "kick", "tiktok"].includes(item.plataforma));
   }
 
@@ -147,7 +148,7 @@ const gerenciadorLives = (() => {
     if (!estado.ativa) return estado;
     const anterior = estado.abaLive ? await chrome.tabs.get(estado.abaLive).catch(() => null) : null;
     const perdeuJanela = Boolean(estado.abaLive) && !sala(anterior);
-    const consultarAgora = forcar || !estado.ciclo || perdeuJanela || estado.aguardaJogo || Date.now() - (estado.consulta ?? 0) >= 60_000;
+    const consultarAgora = forcar || !estado.ciclo || estado.recompensa === undefined || perdeuJanela || estado.aguardaJogo || Date.now() - (estado.consulta ?? 0) >= 60_000;
     const abas = (await chrome.tabs.query({ url: "https://multipoke.io/*" })).filter(aba => Boolean(aba.incognito) === privado);
     const jogos = abas.filter(jogo);
     const origem = jogos.find(aba => aba.id === estado.abaJogo) ?? jogos[0];
@@ -164,11 +165,12 @@ const gerenciadorLives = (() => {
       atual = salas[0];
       estado.abaLive = atual?.id ?? null;
       estado.canal = atual ? sala(atual).chave : null;
+      estado.recompensa = undefined;
       estado.reproducao = "";
       armarInicio(estado);
     }
     if (atual && estado.canal !== sala(atual).chave) {
-      estado.canal = sala(atual).chave; estado.reproducao = ""; armarInicio(estado);
+      estado.canal = sala(atual).chave; estado.recompensa = undefined; estado.reproducao = ""; armarInicio(estado);
     }
     if (!estado.ciclo) armarInicio(estado);
     const reproducaoAnterior = estado.reproducao;
@@ -197,7 +199,11 @@ const gerenciadorLives = (() => {
     const dadosAtual = sala(atual);
     if (falhou) descartados[estado.canal] = Date.now() + INTERVALO_CANAL;
     const disponivel = dados => dados && canais.some(item => `${item.plataforma}:${item.canal}` === dados.chave);
-    if (atual && disponivel(dadosAtual) && !terminou && !falhou) {
+    const comRecompensa = item => item.plataforma === "twitch" && item.recompensa;
+    estado.recompensa = dadosAtual?.plataforma === "twitch" && canais.some(item =>
+      comRecompensa(item) && `twitch:${item.canal}` === dadosAtual.chave);
+    const manterAtual = dadosAtual?.plataforma !== "twitch" || estado.recompensa;
+    if (atual && disponivel(dadosAtual) && manterAtual && !terminou && !falhou) {
       estado.abaLive = atual.id;
       estado.canal = dadosAtual.chave;
       estado.status = estado.pausaManual ? "Transmissão pausada por você. A retomada automática está suspensa nesta sala."
@@ -206,7 +212,7 @@ const gerenciadorLives = (() => {
       await salvar(estado);
       return estado;
     }
-    const elegiveis = canais.filter(item => item.plataforma === "twitch" && !descartados[`twitch:${item.canal}`]);
+    const elegiveis = canais.filter(item => comRecompensa(item) && !descartados[`twitch:${item.canal}`]);
     const candidatas = salas.filter(aba => aba.id !== atual?.id && elegiveis.some(item => sala(aba)?.chave === `twitch:${item.canal}`));
     const leituras = await Promise.all(candidatas.map(async aba => ({ aba, leitura: await lerEstadoSala(aba) })));
     const prioridade = { active: 4, validating: 3, ready: 2, paused: 1, blocked: 1 };
@@ -216,6 +222,7 @@ const gerenciadorLives = (() => {
     if (outra) {
       estado.abaLive = outra.id;
       estado.canal = sala(outra).chave;
+      estado.recompensa = true;
       estado.reproducao = "";
       armarInicio(estado);
       estado.status = falhou ? "Trocando para outra sala já aberta após falha persistente do bônus."
@@ -245,6 +252,7 @@ const gerenciadorLives = (() => {
     if (!atual && preservada) {
       estado.abaLive = preservada.id;
       estado.canal = sala(preservada).chave;
+      estado.recompensa = undefined;
       estado.reproducao = "";
       armarInicio(estado);
       estado.consulta = 0;
@@ -266,6 +274,7 @@ const gerenciadorLives = (() => {
     }
     estado.abaLive = aba.id;
     estado.canal = `twitch:${proximo.canal}`;
+    estado.recompensa = true;
     estado.reproducao = "loading";
     armarInicio(estado);
     estado.status = `Abrindo ${proximo.nome} no player oficial. Aguardando reprodução real.`;
@@ -289,7 +298,7 @@ const gerenciadorLives = (() => {
       const mudou = estado.reproducao !== dados.estado;
       registrarReproducao(estado, leitura, dados);
       const dentroPrazo = Date.now() - (estado.inicioEm ?? 0) < 60_000;
-      const iniciar = estado.iniciar && !estado.pausaManual && dentroPrazo &&
+      const iniciar = estado.recompensa === true && estado.iniciar && !estado.pausaManual && dentroPrazo &&
         RETOMAVEIS.includes(estado.reproducao) && sala(aba).plataforma === "twitch";
       if (iniciar) {
         await apresentarSala(estado, atual);

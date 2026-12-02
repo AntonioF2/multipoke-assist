@@ -1,8 +1,30 @@
-(() => {
-  if (location.origin !== "https://multipoke.io" || !/^\/jogar\/?$/.test(location.pathname)) return;
+function configurarAvisos(campo) {
   const raiz = document.documentElement;
-  if (raiz.hasAttribute("data-multipoke-avisos")) return;
-  raiz.setAttribute("data-multipoke-avisos", "ativo");
+  const tipos = { ofertas: "ofertas", shiny: "shiny", capture: "capturas", holo: "holo", item: "itens", system: "sistema" };
+  const chave = "multipoke.assist.avisos";
+  const opcoes = new Map(Object.entries(tipos).map(([tipo, id]) => [tipo, campo(`avisos-${id}`)]));
+
+  function carregar() {
+    let salvas;
+    try { salvas = JSON.parse(localStorage.getItem(chave)); }
+    catch { /* Prefere o comportamento existente quando não há uma escolha válida. */ }
+    for (const [tipo, controle] of opcoes) controle.checked = salvas?.[tipo] !== false;
+  }
+
+  for (const controle of opcoes.values()) {
+    controle.addEventListener("change", () => {
+      const escolhas = Object.fromEntries([...opcoes].map(([tipo, opcao]) => [tipo, opcao.checked]));
+      try { localStorage.setItem(chave, JSON.stringify(escolhas)); }
+      catch { /* Mantém a escolha nesta aba. */ }
+      agendar();
+    });
+  }
+  window.addEventListener("storage", evento => {
+    if (evento.key !== chave && evento.key !== null) return;
+    carregar();
+    agendar();
+  });
+  carregar();
 
   const seletor = "#shiny-capture-notice, dialog.login-offers";
   const tentativas = new WeakMap();
@@ -31,7 +53,11 @@
     if ([...document.querySelectorAll("dialog[open]")].some(dialogo => dialogo !== ofertas)) return;
     const aviso = ofertas ?? document.querySelector("#shiny-capture-notice:not([hidden])");
     if (!aviso) return;
-    if (!ofertas && (!aviso.dataset.eventId || !["shiny", "capture", "item", "system"].includes(aviso.dataset.noticeType))) return;
+    const tipo = ofertas ? "ofertas" : aviso.dataset.noticeType;
+    const holo = !ofertas && aviso.dataset.holo === "true";
+    const permitido = holo ? opcoes.get("holo").checked && (tipo !== "shiny" || opcoes.get("shiny").checked)
+      : opcoes.get(tipo)?.checked;
+    if (!permitido || (!ofertas && !aviso.dataset.eventId)) return;
     const botao = aviso.querySelector(ofertas ? "button[data-offers-close]" : "button[data-notice-read]");
     if (!disponivel(botao)) return;
     const chave = ofertas ? "ofertas" : JSON.stringify([aviso.dataset.eventId, aviso.dataset.pendingCount]);
@@ -64,7 +90,7 @@
         no.matches?.(`${seletor}, dialog`) || no.querySelector?.(`${seletor}, dialog`)))) agendar();
   }).observe(raiz, {
     childList: true, subtree: true, attributes: true,
-    attributeFilter: ["hidden", "open", "inert", "data-event-id", "data-pending-count", "data-notice-type", "disabled", "aria-disabled"],
+    attributeFilter: ["hidden", "open", "inert", "data-event-id", "data-pending-count", "data-notice-type", "data-holo", "disabled", "aria-disabled"],
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
@@ -75,4 +101,4 @@
   // Fechamentos de outras janelas e reconexões podem liberar um aviso já existente.
   document.addEventListener("close", () => agendar(), true);
   agendar();
-})();
+}

@@ -93,7 +93,7 @@ function criarAcessoHistoricoHunts(campo, aoAlterar) {
       if (escolhido.size > 20 * 1024 * 1024) throw new Error("O arquivo excede 20 MB.");
       let dados;
       try { dados = JSON.parse(await escolhido.text()); } catch { throw new Error("Arquivo JSON inválido."); }
-      if (dados?.formato !== "multipoke-hunts" || dados.versao !== 1) throw new Error("Formato de backup inválido.");
+      if (dados?.formato !== "multipoke-hunts" || ![1, 2].includes(dados.versao)) throw new Error("Formato de backup inválido.");
       await enviarDadosHunts("salvar", { amostras: dados.amostras });
       aoAlterar();
       return "Histórico do backup mesclado com o histórico local.";

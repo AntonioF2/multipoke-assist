@@ -2,7 +2,30 @@ function pontuacaoCombateHunt(hunt, metrica) {
   return Number.isFinite(hunt?.combate?.custo) && Number.isFinite(hunt[metrica]) ? hunt[metrica] / hunt.combate.custo : NaN;
 }
 
-function lerBonusHunts() {
+function lerRendaPorAbateHunt(fatos, paragrafos, decimal) {
+  const valor = fatos.get("Renda bruta / abate")?.match(/^([\d.,]+)\s+Pokédollars?$/i)?.[1] ??
+    paragrafos.find(texto => texto.startsWith("Renda bruta média:"))
+      ?.match(/^Renda bruta média:\s+([\d.,]+)\s+Pokédollars? por abate\b/i)?.[1];
+  return decimal(valor);
+}
+
+function lerMoedasDoRegistro(conteudo, numero) {
+  // O total em moedas do Registro já inclui o pagamento do antigo loot comum.
+  for (const nota of conteudo.querySelectorAll(".ha-detail-note")) {
+    const valor = nota.textContent.trim().match(/^(?:O )?Bruto inclui\s+\$\s*([\d.]+)\s+em moedas\.?$/i)?.[1];
+    if (valor !== undefined) return numero(valor);
+  }
+  return NaN;
+}
+
+function lerBonusGuildaHunts(alternativo) {
+  const rotulo = document.querySelector(".guild-panel #xp-summary > strong.gp-big")?.textContent.trim();
+  const nativo = Number(rotulo?.match(/^\+(\d+(?:[.,]\d+)?)%$/)?.[1]?.replace(",", "."));
+  const percentual = Number.isFinite(nativo) ? nativo : alternativo;
+  return percentual >= 0 && percentual <= 25 ? 1 + percentual / 100 : 1;
+}
+
+function lerBonusHunts(percentualGuilda = 0) {
   const fator = (rotulo, padrao) => {
     const percentual = Number(rotulo?.match(padrao)?.[1]?.replaceAll(".", "").replace(",", "."));
     return Number.isFinite(percentual) ? 1 + percentual / 100 : 1;
@@ -28,7 +51,8 @@ function lerBonusHunts() {
   const vip = document.getElementById("trainer-vip-status")?.dataset.active === "true";
   const pessoal = Math.max(1, ...bonus.map(rotulo => fator(rotulo, /\+([\d.,]+)% de XP do treinador\b/)));
   const live = bonus.includes("live") ? 1.1 : 1;
-  return { bonus, eventos, tipoDia, nomeDia, fatorDia, vip, pessoal, live, global, beta };
+  const guilda = vip ? lerBonusGuildaHunts(percentualGuilda) : 1;
+  return { bonus, eventos, tipoDia, nomeDia, fatorDia, vip, pessoal, live, global, beta, guilda };
 }
 
 function criarRecomendadorHunts(campo, { texto, numero, formatar }) {
@@ -120,10 +144,9 @@ function criarRecomendadorHunts(campo, { texto, numero, formatar }) {
     const ritmo = paragrafos.find(valor => valor.startsWith("Ritmo:"));
     const compensacaoXp = ritmo ? decimal(ritmo.match(/Compensação por abate: XP ×([\d.]+(?:,\d+)?)/)?.[1]) : 1;
     const ritmoPassos = decimal(ritmo?.match(/duração ×([\d.,]+)/)?.[1]) || 1;
-    const pressao = decimal(paragrafos.find(valor => valor.startsWith("Pressão de ataque dos selvagens:"))
+    const pressao = decimal(paragrafos.find(valor => /^(?:Pressão|Multiplicador) de ataque dos selvagens:/.test(valor))
       ?.match(/×([\d.,]+)/)?.[1]) || 1;
-    const renda = paragrafos.find(valor => valor.startsWith("Renda bruta média:"));
-    const drops = decimal(renda?.match(/ e ([\d.,]+) em itens comuns vendidos ao NPC\./)?.[1]);
+    const renda = lerRendaPorAbateHunt(fatos, paragrafos, decimal);
     const encontros = [...ficha.querySelectorAll("#encontros tbody tr")].map(linha => {
       const url = linha.querySelector('th a[href^="/pokepedia/pokemon/"]')?.getAttribute("href");
       const id = url?.match(/^\/pokepedia\/pokemon\/(\d+)$/)?.[1];
@@ -133,13 +156,13 @@ function criarRecomendadorHunts(campo, { texto, numero, formatar }) {
       const maximo = numero(faixa?.[2] ?? faixa?.[1]);
       return { id, peso, minimo, maximo };
     });
-    return { ...hunt, nivelMinimo, fatorXp, compensacaoXp, drops, encontros, ritmo: ritmoPassos, pressao };
+    return { ...hunt, nivelMinimo, fatorXp, compensacaoXp, renda, encontros, ritmo: ritmoPassos, pressao };
   }
 
   function fichaComCache(hunt) {
     if (!fichas.has(hunt.url)) {
-      const promessa = cacheDadosHunts(`hunt/${hunt.slug}`, () => lerFicha(hunt), ficha =>
-        Number.isSafeInteger(ficha.nivelMinimo) && Number.isFinite(ficha.drops) && ficha.fatorXp > 0 &&
+      const promessa = cacheDadosHunts(`hunt-renda/${hunt.slug}`, () => lerFicha(hunt), ficha =>
+        Number.isSafeInteger(ficha.nivelMinimo) && Number.isFinite(ficha.renda) && ficha.fatorXp > 0 &&
         ficha.encontros.length && ficha.encontros.every(encontro => encontro.id && encontro.peso > 0 && encontro.minimo > 0),
       ).then(ficha => ({ ...ficha, ...hunt })).catch(() => {
         if (fichas.get(hunt.url) === promessa) fichas.delete(hunt.url);
@@ -152,7 +175,7 @@ function criarRecomendadorHunts(campo, { texto, numero, formatar }) {
 
   async function xpPorAbate(hunt, baseXp, bonus, tipos) {
     if (!baseXp || !(hunt.fatorXp > 0) || !(hunt.compensacaoXp > 0) || !hunt.encontros.length) return NaN;
-    const { vip, pessoal, live, global, beta, tipoDia, fatorDia } = bonus;
+    const { vip, pessoal, live, global, beta, tipoDia, fatorDia, guilda } = bonus;
     const fatorBase = vip ? 1.4 : 0.7;
     const usarTipoDia = tipoDia && fatorDia > 1;
     const tiposEncontros = usarTipoDia
@@ -164,7 +187,7 @@ function criarRecomendadorHunts(campo, { texto, numero, formatar }) {
       const base = baseXp.get(id);
       if (!(peso > 0) || !base) return NaN;
       const bonusEncontro = tiposEncontros[i]?.includes(tipoDia) ? fatorDia : 1;
-      const xp = base * hunt.fatorXp * hunt.compensacaoXp * fatorBase * pessoal * live * global * beta * bonusEncontro;
+      const xp = base * hunt.fatorXp * hunt.compensacaoXp * fatorBase * pessoal * live * global * beta * guilda * bonusEncontro;
       total += peso * Math.max(1, Math.round(xp));
       pesoTotal += peso;
     }
@@ -231,9 +254,9 @@ function criarRecomendadorHunts(campo, { texto, numero, formatar }) {
         : "Estimativa indisponível";
     };
     const melhorXp = melhor("xp");
-    const melhoresDrops = melhor("drops");
+    const melhorRenda = melhor("renda");
     exibir("hunt-estimativa-xp", melhorXp, "xp", "XP");
-    exibir("hunt-estimativa-drops", melhoresDrops, "drops", "Pokédollars");
+    exibir("hunt-estimativa-renda", melhorRenda, "renda", "Pokédollars");
     const metodo = comCombate
       ? `${comparadas.length} com comparação de combate${Number.isFinite(fatorHora) ? " e ritmo calibrado" : " e ritmo relativo"}`
       : "classificação por abate enquanto faltam dados de combate";
@@ -252,7 +275,7 @@ function criarRecomendadorHunts(campo, { texto, numero, formatar }) {
         : `${formatar(Math.round(100 * maisRapida / custo))}% do melhor ritmo do time`;
       const destaques = [ritmo];
       if (hunt === melhorXp) destaques.push("melhor para XP");
-      if (hunt === melhoresDrops) destaques.push("melhor para drops");
+      if (hunt === melhorRenda) destaques.push("melhor renda bruta");
       if (pressaoAlta) destaques.push("dano recebido pode atrasar abates");
       return `${titulo}\n${destaques.join(" · ")}.`;
     }).join("\n\n") || "Aguardando hunts para comparar.";
@@ -263,22 +286,22 @@ function criarRecomendadorHunts(campo, { texto, numero, formatar }) {
   return function recomendar(equipe, golpesAtivos, medicao, bonus) {
     const nivel = numero(texto(document, "#trainer-level-small").match(/^Lv\. ([\d.]+)$/)?.[1]);
     const niveisEquipe = equipe?.membros.map(membro => numero(membro.nivel.match(/^Lv\. ([\d.]+)$/)?.[1]));
-    const { vip, pessoal, live, global, beta, tipoDia, nomeDia, fatorDia } = bonus;
+    const { vip, pessoal, live, global, beta, tipoDia, nomeDia, fatorDia, guilda } = bonus;
     const ativos = [["VIP", vip ? 2 : 1], ["XP Boost", pessoal], ["Live", live],
-      ["Evento de XP", global], ["Beta XP", beta], [nomeDia, tipoDia ? fatorDia : 1]]
+      ["Evento de XP", global], ["Beta XP", beta], ["Guilda", guilda], [nomeDia, tipoDia ? fatorDia : 1]]
       .filter(([, fator]) => fator > 1).map(([nome, fator]) => `${nome} ×${casasDecimais.format(fator)}`);
     const rotuloBonus = ativos.length ? `Bônus de XP ativos · ${ativos.join(" · ")}` : "Sem bônus de XP ativos.";
     if (campo("hunt-bonus-xp").textContent !== rotuloBonus) campo("hunt-bonus-xp").textContent = rotuloBonus;
     if (!Number.isSafeInteger(nivel) || nivel < 1 || !niveisEquipe?.every(lv => Number.isSafeInteger(lv) && lv > 0)) {
       consulta = undefined;
       campo("hunt-estimativa-xp").textContent = "Aguardando níveis";
-      campo("hunt-estimativa-drops").textContent = "Aguardando níveis";
+      campo("hunt-estimativa-renda").textContent = "Aguardando níveis";
       campo("hunt-estimativa-status").textContent = "Aguardando o nível do treinador e dos Pokémon ativos.";
       campo("hunt-comparacao").textContent = "";
       return;
     }
 
-    const chave = JSON.stringify([nivel, equipe.chave, niveisEquipe, golpesAtivos, vip, pessoal, live, global, beta, tipoDia, fatorDia]);
+    const chave = JSON.stringify([nivel, equipe.chave, niveisEquipe, golpesAtivos, vip, pessoal, live, global, beta, tipoDia, fatorDia, guilda]);
     if (consulta?.chave === chave && Date.now() < consulta.expira) {
       if (consulta.medicao?.area !== medicao?.area || consulta.medicao?.abatesHora !== medicao?.abatesHora) {
         consulta.medicao = medicao;
@@ -289,7 +312,7 @@ function criarRecomendadorHunts(campo, { texto, numero, formatar }) {
     const atual = { chave, medicao, expira: Date.now() + TTL };
     consulta = atual;
     campo("hunt-estimativa-xp").textContent = "Consultando...";
-    campo("hunt-estimativa-drops").textContent = "Consultando...";
+    campo("hunt-estimativa-renda").textContent = "Consultando...";
     campo("hunt-estimativa-status").textContent = `Treinador Lv. ${formatar(nivel)} · Consultando a Pokepédia.`;
     campo("hunt-comparacao").textContent = "Consultando as fichas de combate...";
     void classificar(nivel, niveisEquipe, bonus, equipe.membros, golpesAtivos).then(resultado => {
@@ -303,7 +326,7 @@ function criarRecomendadorHunts(campo, { texto, numero, formatar }) {
       if (consulta !== atual) return;
       atual.expira = Date.now() + 60_000;
       campo("hunt-estimativa-xp").textContent = "Estimativa indisponível";
-      campo("hunt-estimativa-drops").textContent = "Estimativa indisponível";
+      campo("hunt-estimativa-renda").textContent = "Estimativa indisponível";
       campo("hunt-estimativa-status").textContent = "Não foi possível ler o catálogo. A análise tentará novamente.";
       campo("hunt-comparacao").textContent = "";
     });
@@ -316,6 +339,9 @@ function criarAnaliseHunts(campo, { texto, treinador, numero, formatar, trocaHun
   const recomendar = criarRecomendadorHunts(campo, { texto, numero, formatar });
   let sessao;
   let consultaHistorico;
+  let treinadorGuilda;
+  const entradaGuilda = campo("hunt-guilda-xp");
+  entradaGuilda.addEventListener("change", () => void atualizar());
   const historico = criarAcessoHistoricoHunts(campo, () => { consultaHistorico = undefined; });
   const testes = criarTestesHunts(campo, {
     formatar, trocaHunts, historico, lerEstado,
@@ -399,29 +425,25 @@ function criarAnaliseHunts(campo, { texto, treinador, numero, formatar, trocaHun
   function lerTotais(popup) {
     const xp = lerDetalhe(popup, "xp", conteudo =>
       numero(texto(conteudo, "p.ha-detail-subtitle").match(/^\+([\d.]+) XP em /)?.[1]));
-    const drops = lerDetalhe(popup, "economy", conteudo => {
-      const linhas = [...conteudo.querySelectorAll("[data-drop-item]")];
-      if (!linhas.length) {
-        const vazio = [...conteudo.querySelectorAll(".ha-muted")]
-          .some(no => no.textContent.trim() === "Nenhum drop registrado.");
-        return vazio ? 0 : NaN;
-      }
-      return linhas.reduce((total, linha) =>
-        total + numero(texto(linha, "td:last-child").match(/^\$\s*([\d.]+)$/)?.[1]), 0);
-    });
-    if (Number.isSafeInteger(xp) && Number.isSafeInteger(drops)) return { xp, drops };
+    const renda = lerDetalhe(popup, "economy", conteudo => lerMoedasDoRegistro(conteudo, numero));
+    if (Number.isSafeInteger(xp) && Number.isSafeInteger(renda)) return { xp, renda };
   }
 
   function contextoMedicao(equipe) {
     // A identidade da equipe já contém o treinador e os Pokémon equipados.
     // Níveis, golpes e bônus alteram os ganhos, mas não separam o histórico.
-    return equipe ? JSON.stringify(["equipe", 1]) : "";
+    return equipe ? JSON.stringify(["equipe", 2]) : "";
   }
 
   function lerEstado() {
     const equipe = equipeAtual();
     const golpesAtivos = equipe ? lerGolpesHunts(equipe.membros) : [];
-    const bonus = lerBonusHunts();
+    const nome = treinador();
+    if (nome !== treinadorGuilda) {
+      treinadorGuilda = nome;
+      entradaGuilda.value = "";
+    }
+    const bonus = lerBonusHunts(entradaGuilda.validity.valid ? entradaGuilda.valueAsNumber : 0);
     return { equipe, golpesAtivos, bonus, cacada: lerCacada(), contexto: contextoMedicao(equipe) };
   }
 
@@ -447,7 +469,7 @@ function criarAnaliseHunts(campo, { texto, treinador, numero, formatar, trocaHun
       const base = atual.base;
       const intervalo = cacada.segundos - (atual.ultimaLeitura ?? -Infinity);
       atual.ultimaLeitura = cacada.segundos;
-      if (!base || intervalo > 45 || totais.xp < base.xp || totais.drops < base.drops) {
+      if (!base || intervalo > 45 || totais.xp < base.xp || totais.renda < base.renda) {
         atual.base = amostra;
         return "Medição iniciada para esta equipe.";
       }
@@ -460,7 +482,7 @@ function criarAnaliseHunts(campo, { texto, treinador, numero, formatar, trocaHun
       atual.pendente = { amostra, medicao: {
         equipe: atual.chave, contexto, area: cacada.slug, hunt: cacada.hunt,
         id: crypto.randomUUID(), data: Date.now(), legado: false, segundos, abates,
-        xp: amostra.xp - base.xp, drops: amostra.drops - base.drops,
+        xp: amostra.xp - base.xp, renda: amostra.renda - base.renda,
       } };
     }
     const { medicao, amostra } = atual.pendente;
@@ -475,25 +497,25 @@ function criarAnaliseHunts(campo, { texto, treinador, numero, formatar, trocaHun
     const recordes = dados?.recordes ?? [];
     const rendimentos = dados?.rendimentos ?? [];
     const melhor = campo => {
-      if (rendimentos.length) return rendimentos.reduce((primeiro, item) =>
-        !primeiro || item[campo] > primeiro[campo] ? item : primeiro, null);
-      return recordes.reduce((primeiro, item) =>
-        !primeiro || item[campo][campo] > primeiro[campo] ? item[campo] : primeiro, null);
+      const medias = rendimentos.filter(item => Number.isFinite(item[campo]));
+      const candidatos = medias.length ? medias : recordes.map(item => item[campo]).filter(Boolean);
+      const item = candidatos.reduce((primeiro, atual) =>
+        !primeiro || atual[campo] > primeiro[campo] ? atual : primeiro, null);
+      return { item, origem: medias.length ? "mesma equipe" : "recorde histórico" };
     };
     const xp = melhor("xp");
-    const drops = melhor("drops");
+    const renda = melhor("renda");
     const xpOficial = numero(texto(document, "#xp-per-hour"));
     mostrar("hunt-equipe", equipe?.membros.map(membro => [membro.nome, membro.nivel].filter(Boolean).join(" ")).join(" · ")
       || "Aguardando a equipe ativa.");
     mostrar("hunt-atual", cacada
       ? `${cacada.hunt}${Number.isFinite(xpOficial) ? ` · ${formatar(xpOficial)} XP/h na sessão` : ""}`
       : "Entre em uma hunt para iniciar a medição.");
-    const origem = rendimentos.length ? "mesma equipe" : "recorde histórico";
-    mostrar("hunt-melhor-xp", xp ? `${xp.hunt} · ${formatar(xp.xp)} XP/h · ${origem}` : "Aguardando medição");
-    mostrar("hunt-melhor-drops", drops ? `${drops.hunt} · ${formatar(drops.drops)} Pokédollars/h · ${origem}` : "Aguardando medição");
+    mostrar("hunt-melhor-xp", xp.item ? `${xp.item.hunt} · ${formatar(xp.item.xp)} XP/h · ${xp.origem}` : "Aguardando medição");
+    mostrar("hunt-melhor-renda", renda.item ? `${renda.item.hunt} · ${formatar(renda.item.renda)} Pokédollars/h · ${renda.origem}` : "Aguardando medição de renda");
     const recentes = recordes.map(item => item.ultima).sort((a, b) => b.data - a.data).slice(0, 100);
     mostrar("hunt-historico", recentes.length
-      ? recentes.map(item => `${item.hunt} · ${formatar(item.xp)} XP/h · ${formatar(item.drops)} Pokédollars/h · ${Math.floor(item.segundos / 60)} min${item.legado ? " · histórico anterior" : ""}${item.variouContexto ? " · janela anterior com variação de configuração" : ""}`).join("\n")
+      ? recentes.map(item => `${item.hunt} · ${formatar(item.xp)} XP/h · ${Number.isFinite(item.renda) ? `${formatar(item.renda)} Pokédollars/h em moedas` : `${formatar(item.drops)} Pokédollars/h em drops históricos`} · ${Math.floor(item.segundos / 60)} min${item.variouContexto ? " · janela anterior com variação de configuração" : ""}`).join("\n")
       : dados?.indisponivel ? "Histórico indisponível. Tentando reconectar ao banco local."
         : equipe && !dados ? "Carregando histórico..." : "Ainda sem hunts medidas com esta formação.");
   }
@@ -533,9 +555,6 @@ function criarAnaliseHunts(campo, { texto, treinador, numero, formatar, trocaHun
     if (atual.lendo || Date.now() < atual.proximaLeitura) return;
     const popup = document.getElementById("analyzer-insight");
     if (!popup?.hidden) return mostrar("hunt-medicao", "Aguardando o Registro da Caçada ficar disponível.");
-    if (!/^[+-]?\$\s*[\d.]+$/.test(texto(document, "#metric-profit-rate"))) {
-      return mostrar("hunt-medicao", "Aguardando uma medição completa no Registro da Caçada.");
-    }
     atual.proximaLeitura = Date.now() + INTERVALO_LEITURA;
     atual.lendo = true;
     try {

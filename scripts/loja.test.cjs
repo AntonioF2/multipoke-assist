@@ -76,7 +76,7 @@ test("a loja reconhece o treinador online e preenche os suprimentos sem trainer.
     inteiro: (n, min, max) => Number.isSafeInteger(n) && n >= min && n <= max });
   // Exercita o mesmo recebimento e a mesma validação usados pelo painel isolado.
   vm.runInContext(trecho("  let estadoLoja = null;", "  let estoqueLoot"), contexto);
-  vm.runInContext(trecho('  document.addEventListener("multipoke:objetos-loja",', "  function publicarReposicao("), contexto);
+  vm.runInContext(trecho('  document.addEventListener("multipoke:objetos-loja",', "  function carregarCompras("), contexto);
   vm.runInContext(trecho("  function produto(", "  function pilha("), contexto);
   const online = estado();
   delete online.trainer.name;
@@ -319,7 +319,7 @@ test("o ciclo executa bolas, poções, revives, loot e Pokémon sem qualquer hun
     treinador: () => "Ash", jogoDisponivel: () => true, objetosDaLoja: () => ({}), sincronizarTreinador() {},
     trocaHunts: { emTroca: () => false }, modal: () => null, jogo: () => null,
     interfaceLoja: {}, performance: { now: () => 10000 }, ultimaInteracao: 0, interacoes: 0,
-    catalogo: {}, atualizarIndicador() {}, chavePrazo: () => "", lerPrazo: () => 0,
+    catalogo: {}, catalogoPublicoLido: true, atualizarIndicador() {}, chavePrazo: () => "", lerPrazo: () => 0,
     navigator: { locks: { request: async (nome, opcoes, callback) => callback({}) } },
     comLoja: async (aberta, callback) => callback(), loja: () => ({}),
     rotulosCompra: { bola: "bolas", pocao: "poções", revive: "revives" }, INTERVALO_ESTOQUE: 5000, INTERVALO_VENDA: 30000,

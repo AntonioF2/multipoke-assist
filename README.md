@@ -1,8 +1,8 @@
 # MultiPoke Assist
 
-O **MultiPoke Assist** reúne capturas automáticas, reposição de suprimentos, venda de loot e Pokémon, análise e troca de hunts, melhorias da Pokédex e tierlist em uma extensão para o Chrome. Use o painel dentro do MultiPoke Idle para acessar as funções.
+O **MultiPoke Assist** reúne reposição de suprimentos, venda de loot e Pokémon, análise e troca de hunts, melhorias da Pokédex e ranks da equipe em uma extensão para o Chrome. Use o painel dentro do MultiPoke Idle para acessar as funções.
 
-**Versão 1.5.46**
+**Versão 1.5.50**
 
 ## Instalar ou atualizar
 
@@ -15,19 +15,17 @@ Para atualizar, substitua os arquivos na pasta da extensão ou execute `git pull
 
 Em clones anteriores à mudança de nome, atualize o endereço com `git remote set-url origin https://github.com/AntonioF2/multipoke-assist.git`.
 
-## Autocaptura
+## Captura e modo economia
 
-A Autocaptura começa **desligada** ao abrir ou recarregar a página do jogo. Use o botão roxo do painel para ligar ou desligar a captura, que usa o botão **Capturar** nos modos normal e economia. No Windows, executar `Ativar Autocaptura.bat` também ativa a captura com a extensão instalada.
+O botão **Captura no Auto Helper** abre as regras nativas quando o treinador tem VIP e o jogo está livre. Em contas Free, use o botão **Capturar** do jogo. O [guia do Auto Helper](https://multipoke.io/pokepedia/guias/auto-helper) descreve a bola padrão e as opções por espécie, Shiny e Holo.
 
-No **modo economia**, o Assist acompanha automaticamente a parte inferior do painel da caçada, inclusive quando o conteúdo cresce ou a janela muda de tamanho. Com a Autocaptura ligada, traz cada botão **Capturar** pendente para a área visível antes de clicar, mesmo em listas maiores que a tela. Sem capturas pendentes, mantém a rolagem no fim do painel. A rolagem também continua com a Autocaptura pausada, enquanto o modo economia estiver ativo. Ela aguarda durante menus, diálogos e edição de campos; no modo normal, a posição de rolagem é livre.
-
-Ao escolher uma Poké Bola para reposição, a extensão mantém essa bola equipada no Auto Helper enquanto a Autocaptura ou a reposição estiver ativa. Se o estoque zerar, a Autocaptura aguarda a reposição e a confirmação da seleção. Escolha **Sem reposição** para usar livremente a bola selecionada no jogo.
+O clique automático no botão Capturar e o atalho antigo do Windows foram descontinuados na 1.5.50. Em **Modo economia e avisos**, a opção **Acompanhar o fim da caçada no modo economia** mantém o painel de caçada no final. Ela aguarda durante menus, diálogos, edição de campos e por dois segundos após a interação com a caçada. A opção pode ser desligada de forma independente.
 
 ## Fechamento automático de avisos
 
-Ao abrir o jogo, o Assist fecha as ofertas de entrada e os avisos dispensáveis do jogador, incluindo Pontos Dex e capturas especiais por qualidade, Shiny ou Holo. O fechamento usa o botão do próprio jogo e registra a leitura; os avisos continuam disponíveis no histórico do menu **Avisos**. Funciona também com a loja e a Autocaptura desligadas.
+Em **Modo economia e avisos**, escolha se o Assist deve fechar ofertas de entrada, avisos de captura especial, Holo, Shiny, itens e avisos do sistema, incluindo Pontos Dex. As opções começam ligadas e ficam salvas no navegador. Um aviso Shiny Holo só fecha automaticamente quando as duas opções estão ligadas.
 
-A extensão aguarda a confirmação de leitura antes de tentar fechar novamente o mesmo aviso, com tentativas espaçadas se o servidor demorar. Confirmações de compra, venda e outras ações, escolha do inicial e telas de conexão permanecem sob o controle dos seus respectivos fluxos. A fila volta a ser processada quando a aba está visível e essas janelas são liberadas.
+O Assist usa o botão do jogo para registrar a leitura. Os avisos continuam disponíveis no histórico do menu **Avisos**. O Assist aguarda a confirmação do servidor antes de repetir um clique, com tentativas espaçadas, e respeita as confirmações de outras ações, a escolha do inicial e as telas de conexão.
 
 ## Loja e suprimentos
 
@@ -41,9 +39,11 @@ A Poké Bola do cabeçalho e das mensagens acompanha o estado da loja: centro **
 2. Em **Estoque mín.**, defina o estoque que dispara a compra. Em **Comprar**, informe a quantidade por pedido. Por exemplo, **Estoque mín. 10** e **Comprar 50** repõem 50 unidades quando restarem 10 ou menos.
 3. Defina a **Reserva de Pokédollars** e clique em **Iniciar loja**. A compra exige saldo para o lote inteiro e para a reserva.
 
-A Poké Bola, a poção e o revive escolhidos para reposição também são selecionados para uso no Auto Helper enquanto a Autocaptura ou a reposição correspondente estiver ativa. Ao receber estoque, a extensão volta a selecionar o item configurado, inclusive depois de uma troca automática do jogo para um item inferior. Escolha **Sem reposição** para controlar o tipo daquele suprimento pelo próprio jogo. O limiar de HP para usar poções segue a configuração do Auto Helper. A reposição dos três tipos funciona dentro e fora de hunt. [Guia do Auto Helper](https://multipoke.io/pokepedia/guias/auto-helper)
+Escolha no Auto Helper quais suprimentos o jogo usa. A reposição compra os produtos configurados dentro e fora de hunt, enquanto as regras por espécie, a bola padrão e as opções de cura seguem a configuração nativa. [Guia do Auto Helper](https://multipoke.io/pokepedia/guias/auto-helper)
 
 ### Vender loot
+
+O valor do loot comum das hunts atuais é pago em Pokédollars no abate. A venda automática atende ao estoque existente que a Loja NPC aceita. A lista mostra primeiro os itens vendáveis em estoque, seguida das regras já salvas. Use a busca para consultar o restante do catálogo. [Guia de progressão](https://multipoke.io/pokepedia/guias/progressao)
 
 Em **Venda automática**, escolha **Somente marcados para venda** para vender apenas itens autorizados ou **Abaixo de 10.000 e itens marcados** para incluir loot elegível abaixo de 10.000 Pokédollars por unidade. Itens a partir de 10.000 exigem autorização individual.
 
@@ -71,18 +71,18 @@ As janelas nativas de revisão ainda são conferidas pela interface, incluindo s
 
 ## Hunts
 
-- **Análise de hunts** compara até 12 áreas regulares por XP e drops por abate. A estimativa considera o nível, os golpes da equipe, os encontros e os bônus de XP ativos. Com uma medição recente compatível, também estima o rendimento por hora.
+- **Análise de hunts** compara até 12 áreas regulares por XP e renda bruta por abate. A estimativa considera o nível, os golpes da equipe, os encontros e os bônus de XP ativos. Com uma medição recente compatível, também estima o rendimento por hora. A renda bruta do catálogo reúne moedas e o pagamento do antigo loot comum. Os gastos com suprimentos, o valor de capturas e os itens especiais ficam à parte. Para VIP, a projeção usa o bônus total de XP da guilda quando o resumo do jogo está disponível. Você pode informar esse percentual para a sessão se a extensão não conseguir ler o resumo.
 - A aba **Grind** prioriza sempre a hunt regular acessível de **maior nível** no menu **Caçada**, considerando as regiões disponíveis e as restrições do time. Favoritas só desempatam entre destinos desse mesmo nível. Se a hunt atual já estiver no nível máximo, permanece nela. O Grind só solicita uma entrada para um nível superior ao atual: se a entrada no maior nível falhar, aguarda outra consulta sem escolher uma inferior. O nível e a disponibilidade do destino são conferidos novamente antes de entrar; se o nível atual não puder ser lido, a caçada é mantida. A troca aguarda o primeiro minuto da caçada, exige a aba em foco e respeita cinco minutos entre tentativas de entrada. Essa proteção é do Grind; os testes de análise continuam visitando hunts de outros níveis e retornando à origem.
 
 Com a análise aberta, a troca automática ou os testes ativos, a extensão registra medições em janelas de pelo menos cinco minutos com a mesma formação. A duração vem da diferença entre as leituras do relógio do **Registro da Caçada**, sem um cronômetro próprio de coleta. O histórico e a média das dez amostras mais recentes são consultados por treinador, Pokémon do time e hunt, sem separar por nível, golpes ou bônus. Subir de nível mantém a janela em andamento e as medições anteriores. Os ganhos reais continuam incluindo os boosts e bônus recebidos. Os níveis e golpes ainda entram nas estimativas teóricas de combate.
 
-As medições e os recordes ficam no **IndexedDB da extensão**, sem prazo de expiração, e permanecem ao fechar e reabrir o navegador no mesmo perfil. Atualizações da extensão preservam o banco. Registros anteriores separados por nível ou configuração são reaproveitados automaticamente na média do time, sem apagar os dados originais. Em **Histórico da mesma equipe**, use **Exportar backup** ou **Importar backup** para guardar ou mesclar os dados em JSON. Desinstalar a extensão, excluir o perfil ou limpar os dados da extensão pode remover esse histórico; o backup permite recuperá-lo.
+As medições e os recordes ficam no **IndexedDB da extensão**, sem prazo de expiração, e permanecem ao fechar e reabrir o navegador no mesmo perfil. Atualizações da extensão preservam o banco. Registros anteriores separados por nível ou configuração são reaproveitados automaticamente na média do time, sem apagar os dados originais. Em **Histórico da mesma equipe**, use **Exportar backup** ou **Importar backup** para guardar ou mesclar os dados em JSON. A versão 2 do backup identifica as medições de renda em moedas, e a importação aceita também backups v1. As medições antigas de drops aparecem identificadas no histórico. Desinstalar a extensão, excluir o perfil ou limpar os dados da extensão pode remover esse histórico; o backup permite recuperá-lo.
 
 ### Testes reais nas hunts
 
 Na aba **Hunts**, clique em **Iniciar testes nas hunts** durante uma caçada regular. O Assist consulta todas as áreas regulares acessíveis no menu **Caçada** e testa as que ainda precisam de uma medição para o time atual. Marque **Incluir hunts já medidas** para repetir a avaliação. A fila é definida ao iniciar a rodada.
 
-Cada hunt recebe uma janela de pelo menos **cinco minutos de coleta pelo relógio do Registro da Caçada**, após até **um minuto de adaptação** à entrada. São medidos XP, valor dos drops e abates do Registro da Caçada, incluindo o tempo de caminhada, combate e espera por respawn. A aba mostra o tempo do jogo, os totais observados e as projeções por hora. As medições ficam no IndexedDB e alimentam o histórico e as estimativas do time. Os melhores ganhos medidos priorizam as médias da mesma equipe; recordes históricos aparecem identificados quando faltam amostras de totais reais. Janelas sem abates registram rendimento zero. [Ritmo e respawn das hunts](https://multipoke.io/pokepedia/guias/progressao)
+Cada hunt recebe uma janela de pelo menos **cinco minutos de coleta pelo relógio do Registro da Caçada**, após até **um minuto de adaptação** à entrada. São medidos XP, renda em moedas e abates do Registro da Caçada, incluindo o tempo de caminhada, combate e espera por respawn. A aba mostra o tempo do jogo, os totais observados e as projeções por hora. As medições ficam no IndexedDB e alimentam o histórico e as estimativas do time. Os melhores ganhos medidos priorizam as médias da mesma equipe; recordes históricos aparecem identificados quando faltam amostras de totais reais. Janelas sem abates registram rendimento zero. [Ritmo e respawn das hunts](https://multipoke.io/pokepedia/guias/progressao)
 
 Mantenha a aba em foco e o jogo livre. Perder o foco ou ficar mais de 45 segundos sem leitura reinicia a janela em andamento. A reposição e as vendas podem continuar entre as leituras, enquanto a troca automática aguarda a rodada. Ao concluir, o Assist retorna à hunt de origem e libera a troca automática. **Parar testes** encerra as próximas ações e conserva as medições já salvas.
 
@@ -90,7 +90,7 @@ Alterar treinador ou integrantes encerra a rodada. Subidas de nível, mudanças 
 
 ### Live automática no Grind
 
-Na aba **Grind**, marque **Manter uma live aberta automaticamente** para acompanhar uma transmissão Twitch no player oficial **MultiPoke TV**. A opção começa desmarcada, fica salva por perfil do navegador e funciona independentemente do botão de troca de hunts. Ao encontrar uma sala MultiPoke TV já aberta, a extensão a reaproveita. Quando a live encerra, troca para outra elegível na mesma janela, descarregando a transmissão anterior. Se outra sala válida já estiver aberta, passa a usá-la e fecha somente a sala anterior encerrada.
+Na aba **Grind**, marque **Manter uma live aberta automaticamente** para acompanhar uma transmissão Twitch no player oficial **MultiPoke TV**. A opção começa desmarcada, fica salva por perfil do navegador e funciona independentemente do botão de troca de hunts. Para iniciar ou trocar de canal, a extensão usa salas Twitch que o catálogo indica como elegíveis a recompensas. Ao encontrar uma sala MultiPoke TV já aberta, a extensão a reaproveita. Quando a live encerra, troca para outra elegível na mesma janela, descarregando a transmissão anterior. Se outra sala válida já estiver aberta, passa a usá-la e fecha somente a sala anterior encerrada.
 
 A checagem periódica usa o catálogo do jogo, aproximadamente a cada minuto, e também reage ao encerramento informado pelo player. Catálogo indisponível ou desatualizado preserva a janela atual; sem outra live Twitch elegível, aguarda. A permissão **alarms** permite consultar periodicamente sem depender do contador da página. A automação abre novas salas enquanto houver uma aba do jogo no mesmo perfil. Janelas privadas, quando a extensão estiver autorizada nelas, usam controle separado.
 
@@ -114,18 +114,16 @@ Cada Pokémon configurado mostra uma **barra até o próximo Ponto Dex**, com ab
 
 Com a aba Pokédex do Assist aberta, o progresso é consultado em rodízio, inclusive para espécies desativadas, quando o jogo estiver livre e em foco. Cada leitura fica salva por treinador no IndexedDB e exibe o horário da última atualização; registros com pelo menos 30 segundos são elegíveis a nova consulta. Ler o progresso não ativa melhorias nem altera os bônus marcados. A Pokédex nativa já aberta também pode fornecer o progresso sem navegação adicional.
 
-As opções e ativações ficam no IndexedDB, separadas por treinador. Funcionam com o painel oculto e com a loja desligada, enquanto o jogo estiver em foco e livre de menus e diálogos; o Assist abre e fecha a Pokédex brevemente para conferir ou aplicar uma melhoria. O bloqueio compartilhado evita sobreposição com a loja, o Grind e as leituras de hunts. A extensão não aplica melhorias em espécies desativadas nem em bônus não marcados. Melhorias são permanentes e os três bônus compartilham os pontos e limites definidos pelo jogo. [Guia da Pokédex](https://multipoke.io/pokepedia/guias/pokedex)
+As opções e ativações ficam no IndexedDB, separadas por treinador. Funcionam com o painel oculto e com a loja desligada, enquanto o jogo estiver em foco e livre de menus e diálogos; o Assist abre e fecha a Pokédex brevemente para conferir ou aplicar uma melhoria. O bloqueio compartilhado evita sobreposição com a loja, o Grind e as leituras de hunts. A extensão não aplica melhorias em espécies desativadas nem em bônus não marcados. Melhorias são permanentes e os três bônus compartilham o limite de 6% por espécie. Loot melhora a chance de itens elegíveis, como stones e Feromônios. O pagamento em Pokédollars segue as regras da hunt. [Guia da Pokédex](https://multipoke.io/pokepedia/guias/pokedex)
 
-## Tierlist de Pokémon
+## Ranks da equipe
 
-A aba **Tierlist** agrupa todas as espécies do catálogo da Pokepédia por rank, de **SS** a **D**. Escolha um rank ou use a busca por nome ou número para encontrar um Pokémon e clique no seu ícone para abrir a ficha em outra aba. Os ranks seguem a classificação de cada espécie publicada pelo jogo. [Guia de ranks](https://multipoke.io/pokepedia/guias/ranks)
+A aba **Tierlist** mostra o rank médio do time, os ranks individuais e os links para as fichas de cada integrante. O link para o catálogo oficial abre a busca e os filtros por espécie e rank da Pokepédia. [Catálogo de Pokémon](https://multipoke.io/pokepedia/pokemon)
 
-O catálogo é carregado ao abrir a aba e reaproveitado no IndexedDB. As imagens são carregadas conforme os Pokémon entram na área visível.
-
-No topo, **Rank médio do time atual** mostra os Pokémon equipados e seus ranks individuais. A extensão atribui D = 1, C = 2, B = 3, A = 4, S = 5 e SS = 6, calcula a média com o mesmo peso para cada integrante e arredonda ao rank mais próximo, com 0,5 para cima. Por exemplo, S + A + B resulta em A. A composição é conferida a cada dois segundos enquanto a Tierlist está aberta. O resultado aguarda a identificação de todos os integrantes e usa os ranks das espécies, incluindo os Pokémon desmaiados que continuam na equipe.
+O Assist atribui D = 1, C = 2, B = 3, A = 4, S = 5 e SS = 6. A média tem o mesmo peso por integrante e arredonda 0,5 para cima. Por exemplo, S + A + B resulta em A. O resultado aguarda a identificação de todos os integrantes e inclui os Pokémon desmaiados que continuam na equipe.
 
 ## Privacidade e créditos
 
 Os dados de configuração e histórico são armazenados no navegador. [Política de privacidade](PRIVACIDADE.md)
 
-Os catálogos de itens, hunts e ranks vêm da Pokepédia do MultiPoke. Os dados de XP base, o sprite de Dragonite e os ícones de Pokémon da tierlist vêm da PokéAPI. [Pokepédia](https://multipoke.io/pokepedia/hunts) · [PokéAPI](https://pokeapi.co/) · [Sprites](https://github.com/PokeAPI/sprites)
+Os catálogos de itens, hunts e ranks vêm da Pokepédia do MultiPoke. Os dados de XP base, o sprite de Dragonite e os ícones da equipe e da Pokédex vêm da PokéAPI. [Pokepédia](https://multipoke.io/pokepedia/hunts) · [PokéAPI](https://pokeapi.co/) · [Sprites](https://github.com/PokeAPI/sprites)

@@ -29,26 +29,8 @@ jobs:
 
       - name: Validar e empacotar
         run: |
-          node --check autocaptura.js
-          node --check objetos-loot.js
-          node --check objetos-loja.js
-          node --test scripts/loja.test.cjs
-          node --test scripts/pokedex.test.cjs
-          node --check avisos.js
-          node --check combate-hunts.js
-          node --check dados-hunts.js
-          node --check banco-hunts.js
-          node --check analise-hunts.js
-          node --check troca-hunts.js
-          node --check testes-hunts.js
-          node --check tierlist.js
-          node --check pokedex.js
-          node --check lives.js
-          node --check gerenciar-lives.js
-          node --check observar-live.js
-          node --check loja.js
-          node --check ativar.js
-          node --check barra.js
+          for arquivo in *.js scripts/*.cjs; do node --check "$arquivo"; done
+          node --test scripts/*.test.cjs
           python3 scripts/chrome_web_store.py package multipoke-assist.zip
 
       - name: Disponibilizar o ZIP

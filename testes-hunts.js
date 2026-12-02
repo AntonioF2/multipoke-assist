@@ -83,7 +83,7 @@ function criarTestesHunts(campo, { formatar, trocaHunts, historico, lerEstado, l
     if (!hunts.some(hunt => hunt.slug === atual.origem.slug)) {
       return encerrar("Inicie os testes a partir de uma hunt regular acessível no menu Caçada.");
     }
-    const medidas = new Set(dados.rendimentos.map(item => item.area));
+    const medidas = new Set(dados.rendimentos.filter(item => Number.isFinite(item.renda)).map(item => item.area));
     atual.fila = [...new Map(hunts.map(hunt => [hunt.slug, hunt])).values()]
       .filter(hunt => atual.repetir || !medidas.has(hunt.slug))
       .sort((a, b) => Number(b.slug === estado.cacada.slug) - Number(a.slug === estado.cacada.slug) ||
@@ -140,8 +140,8 @@ function criarTestesHunts(campo, { formatar, trocaHunts, historico, lerEstado, l
   function apresentarResultado(atual, medicao) {
     const porHora = valor => Math.round(valor * 3600 / medicao.segundos);
     const resultado = {
-      nome: medicao.hunt, xp: porHora(medicao.xp), drops: porHora(medicao.drops), abates: porHora(medicao.abates),
-      ganhoXp: medicao.xp, ganhoDrops: medicao.drops, totalAbates: medicao.abates, segundos: medicao.segundos,
+      nome: medicao.hunt, xp: porHora(medicao.xp), renda: porHora(medicao.renda), abates: porHora(medicao.abates),
+      ganhoXp: medicao.xp, ganhoRenda: medicao.renda, totalAbates: medicao.abates, segundos: medicao.segundos,
     };
     atual.resultados.push(resultado);
     const fragmento = document.createDocumentFragment();
@@ -151,9 +151,9 @@ function criarTestesHunts(campo, { formatar, trocaHunts, historico, lerEstado, l
       const titulo = document.createElement("strong");
       titulo.textContent = item.nome;
       const taxas = document.createElement("span");
-      taxas.textContent = `${formatar(item.xp)} XP/h · ${formatar(item.drops)} Pokédollars/h em drops · ${formatar(item.abates)} abates/h`;
+      taxas.textContent = `${formatar(item.xp)} XP/h · ${formatar(item.renda)} Pokédollars/h em moedas · ${formatar(item.abates)} abates/h`;
       const totais = document.createElement("small");
-      totais.textContent = `Em ${minutos(item.segundos)} · +${formatar(item.ganhoXp)} XP · ${formatar(item.ganhoDrops)} em drops · ${formatar(item.totalAbates)} abates`;
+      totais.textContent = `Em ${minutos(item.segundos)} · +${formatar(item.ganhoXp)} XP · ${formatar(item.ganhoRenda)} Pokédollars em moedas · ${formatar(item.totalAbates)} abates`;
       linha.append(titulo, taxas, totais);
       fragmento.append(linha);
     }
@@ -194,7 +194,7 @@ function criarTestesHunts(campo, { formatar, trocaHunts, historico, lerEstado, l
       const base = atual.base;
       atual.proximaLeitura = Date.now() + INTERVALO_LEITURA;
       if (!base || amostra.segundos - atual.ultimaLeitura > 45 || amostra.xp < base.xp ||
-          amostra.drops < base.drops || amostra.abates < base.abates || amostra.segundos < base.segundos) {
+          amostra.renda < base.renda || amostra.abates < base.abates || amostra.segundos < base.segundos) {
         atual.base = amostra;
       }
       atual.ultimaLeitura = amostra.segundos;
@@ -202,7 +202,7 @@ function criarTestesHunts(campo, { formatar, trocaHunts, historico, lerEstado, l
       atual.pendente = { medicao: {
         equipe: atual.equipe, contexto: leitura.contexto, area: atual.alvo.slug, hunt: atual.alvo.nome,
         id: crypto.randomUUID(), data: Date.now(), legado: false, segundos: amostra.segundos - base.segundos,
-        abates: amostra.abates - base.abates, xp: amostra.xp - base.xp, drops: amostra.drops - base.drops,
+        abates: amostra.abates - base.abates, xp: amostra.xp - base.xp, renda: amostra.renda - base.renda,
       } };
       await salvar(atual);
     });

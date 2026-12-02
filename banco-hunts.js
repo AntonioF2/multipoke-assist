@@ -59,18 +59,25 @@ async function transacaoHunts(colecoes, modo, executar) {
 }
 
 function taxasHunts(amostras) {
-  const totais = { segundos: 0, xp: 0, drops: 0, abates: 0 };
-  for (const amostra of amostras) {
-    for (const campo of Object.keys(totais)) totais[campo] += amostra[campo];
+  const porHora = (campo, janela) => {
+    const totais = janela.reduce((acc, amostra) => ({
+      valor: acc.valor + amostra[campo], segundos: acc.segundos + amostra.segundos,
+    }), { valor: 0, segundos: 0 });
+    return Math.round(totais.valor * 3600 / totais.segundos);
+  };
+  const taxas = { xp: porHora("xp", amostras), abatesHora: porHora("abates", amostras) };
+  for (const campo of ["drops", "renda"]) {
+    const janela = amostras.filter(amostra => Number.isSafeInteger(amostra[campo])).slice(0, LIMITE_AMOSTRAS_HUNTS);
+    if (janela.length) taxas[campo] = porHora(campo, janela);
   }
-  const porHora = campo => Math.round(totais[campo] * 3600 / totais.segundos);
-  return { xp: porHora("xp"), drops: porHora("drops"), abatesHora: porHora("abates") };
+  return taxas;
 }
 
 function resumoAmostraHunt(amostra) {
   const { hunt, data, segundos, legado } = amostra;
-  const { xp, drops } = legado ? amostra : taxasHunts([amostra]);
-  return { hunt, data, segundos, legado, xp, drops, ...(amostra.variouContexto ? { variouContexto: true } : {}) };
+  const { xp, drops, renda } = legado ? amostra : taxasHunts([amostra]);
+  return { hunt, data, segundos, legado, xp, ...(renda === undefined ? { drops } : { renda }),
+    ...(amostra.variouContexto ? { variouContexto: true } : {}) };
 }
 
 function amostraValidaHunt(amostra) {
@@ -78,13 +85,14 @@ function amostraValidaHunt(amostra) {
   if (!amostra || campos.some(campo => typeof amostra[campo] !== "string" || amostra[campo].length > 8192) ||
       !amostra.equipe || !amostra.area || !amostra.id || !amostra.hunt ||
       (amostra.variouContexto !== undefined && typeof amostra.variouContexto !== "boolean")) return false;
-  const { equipe, data, segundos, xp, drops, abates, legado, contexto, area } = amostra;
+  const { equipe, data, segundos, xp, drops, renda, abates, legado, contexto, area } = amostra;
   try {
     const formacao = JSON.parse(equipe);
     if (!Array.isArray(formacao) || typeof formacao[0] !== "string" || !Array.isArray(formacao[1])) return false;
   } catch { return false; }
-  const numeros = [data, segundos, xp, drops];
-  if (numeros.some(valor => !Number.isSafeInteger(valor) || valor < 0) || segundos < 300) return false;
+  if ((drops === undefined) === (renda === undefined) || (legado && renda !== undefined)) return false;
+  const numeros = [data, segundos, xp, renda ?? drops];
+  if (renda === null || drops === null || numeros.some(valor => !Number.isSafeInteger(valor) || valor < 0) || segundos < 300) return false;
   return legado === true ? contexto === "" : legado === false && Boolean(contexto) &&
     /^[\w-]+$/.test(area) && Number.isSafeInteger(abates) && abates >= 0 &&
     Object.values(taxasHunts([amostra])).every(Number.isSafeInteger);
@@ -117,26 +125,34 @@ async function salvarAmostrasHunts(amostras) {
       const recentes = new Map((anterior?.recentes ?? []).map(amostra => [amostra.id, amostra]));
       let melhorXp = anterior?.melhorXp;
       let melhoresDrops = anterior?.melhoresDrops;
+      let melhorRenda = anterior?.melhorRenda;
       let ultima = recorde?.ultima;
       let xp = recorde?.xp;
       let drops = recorde?.drops;
-      for (const { id, hunt, data, segundos, legado, xp: xpAmostra, drops: dropsAmostra, abates, variouContexto } of grupo) {
-        if (recentes.has(id) || melhorXp?.id === id || melhoresDrops?.id === id) continue;
-        const amostra = { id, hunt, data, segundos, legado, xp: xpAmostra, drops: dropsAmostra, abates,
+      let renda = recorde?.renda;
+      for (const entrada of grupo) {
+        const { id, hunt, data, segundos, legado, xp: xpAmostra, drops: dropsAmostra, renda: rendaAmostra, abates, variouContexto } = entrada;
+        if (recentes.has(id) || melhorXp?.id === id || melhoresDrops?.id === id || melhorRenda?.id === id) continue;
+        const amostra = { id, hunt, data, segundos, legado, xp: xpAmostra, abates, ...(rendaAmostra === undefined ? { drops: dropsAmostra } : { renda: rendaAmostra }),
           ...(variouContexto ? { variouContexto: true } : {}) };
         recentes.set(id, amostra);
         const resumo = resumoAmostraHunt(amostra);
         if (!melhorXp || resumo.xp > resumoAmostraHunt(melhorXp).xp) melhorXp = amostra;
-        if (!melhoresDrops || resumo.drops > resumoAmostraHunt(melhoresDrops).drops) melhoresDrops = amostra;
         xp = recordeHunt(xp, resumo, "xp");
-        drops = recordeHunt(drops, resumo, "drops");
+        if (resumo.renda !== undefined) {
+          if (!melhorRenda || resumo.renda > resumoAmostraHunt(melhorRenda).renda) melhorRenda = amostra;
+          renda = recordeHunt(renda, resumo, "renda");
+        } else {
+          if (!melhoresDrops || resumo.drops > resumoAmostraHunt(melhoresDrops).drops) melhoresDrops = amostra;
+          drops = recordeHunt(drops, resumo, "drops");
+        }
         if (!ultima || resumo.data > ultima.data) ultima = resumo;
       }
       medicoes.put({
-        equipe, contexto, area, melhorXp, melhoresDrops,
+        equipe, contexto, area, melhorXp, melhoresDrops, melhorRenda,
         recentes: [...recentes.values()].sort((a, b) => b.data - a.data).slice(0, LIMITE_AMOSTRAS_HUNTS),
       });
-      recordes.put({ equipe, area, xp, drops, ultima });
+      recordes.put({ equipe, area, xp, drops, renda, ultima });
     }
     return amostras.length;
   });
@@ -158,8 +174,12 @@ function lerHistoricoHunts(equipe) {
       }
     }
     const rendimentos = [...areas].flatMap(([area, amostras]) => {
-      const recentes = [...amostras.values()].sort((a, b) => b.data - a.data).slice(0, LIMITE_AMOSTRAS_HUNTS);
-      return recentes.length ? [{ area, hunt: recentes[0].hunt, ...taxasHunts(recentes) }] : [];
+      const recentes = [...amostras.values()].sort((a, b) => b.data - a.data);
+      if (!recentes.length) return [];
+      const taxas = taxasHunts(recentes.slice(0, LIMITE_AMOSTRAS_HUNTS));
+      const comRenda = recentes.filter(amostra => amostra.renda !== undefined);
+      if (comRenda.length) taxas.renda = taxasHunts(comRenda).renda;
+      return [{ area, hunt: recentes[0].hunt, ...taxas }];
     });
     return { recordes, rendimentos };
   });
@@ -168,11 +188,12 @@ function lerHistoricoHunts(equipe) {
 function exportarHistoricoHunts() {
   return transacaoHunts(["medicoes"], "readonly", async transacao => {
     const grupos = await pedidoHunts(transacao.objectStore("medicoes").getAll());
-    const amostras = grupos.flatMap(({ equipe, contexto, area, recentes, melhorXp, melhoresDrops }) => {
-      const unicas = new Map([...recentes, melhorXp, melhoresDrops].map(amostra => [amostra.id, amostra]));
+    const amostras = grupos.flatMap(({ equipe, contexto, area, recentes, melhorXp, melhoresDrops, melhorRenda }) => {
+      const unicas = new Map([...recentes, melhorXp, melhoresDrops, melhorRenda].filter(Boolean)
+        .map(amostra => [amostra.id, amostra]));
       return [...unicas.values()].map(amostra => ({ equipe, contexto, area, ...amostra }));
     });
-    return { formato: "multipoke-hunts", versao: 1, amostras };
+    return { formato: "multipoke-hunts", versao: 2, amostras };
   });
 }
 
