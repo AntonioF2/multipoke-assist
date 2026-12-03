@@ -15,7 +15,7 @@ from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 API = "https://chromewebstore.googleapis.com"
-FILES = ("economia.js", "avisos.js", "objetos-loot.js", "objetos-loja.js", "dados-hunts.js", "combate-hunts.js", "analise-hunts.js", "troca-hunts.js", "testes-hunts.js", "tierlist.js", "pokedex.js", "lives.js", "gerenciar-lives.js", "observar-live.js", "loja.js", "barra.js", "banco-hunts.js", "dragonite.png", "icone-128.png")
+FILES = ("economia.js", "avisos.js", "objetos-loot.js", "objetos-loja.js", "dados-hunts.js", "combate-hunts.js", "analise-hunts.js", "troca-hunts.js", "testes-hunts.js", "tierlist.js", "pokedex.js", "lives.js", "gerenciar-lives.js", "observar-live.js", "loja.js", "barra.js", "banco-hunts.js", "icone-128.png", "rayquaza-shiny.png")
 UPLOAD_RUNNING = {"IN_PROGRESS", "UPLOAD_IN_PROGRESS"}
 
 

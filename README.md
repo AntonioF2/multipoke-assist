@@ -2,7 +2,7 @@
 
 O **MultiPoke Assist** reúne reposição de suprimentos, venda de loot e Pokémon, análise e troca de hunts, melhorias da Pokédex e ranks da equipe em uma extensão para o Chrome. Use o painel dentro do MultiPoke Idle para acessar as funções.
 
-**Versão 1.5.50**
+**Versão 1.5.51**
 
 ## Instalar ou atualizar
 
@@ -29,9 +29,9 @@ O Assist usa o botão do jogo para registrar a leitura. Os avisos continuam disp
 
 ## Loja e suprimentos
 
-Use a seta para expandir ou recolher o painel. Arraste pela faixa vermelha para mover o painel ou use as setas do teclado com o cabeçalho em foco. O ícone da extensão mostra ou oculta o painel. A posição e a visibilidade ficam salvas no navegador.
+Use a seta para expandir ou recolher o painel. Arraste pelo cabeçalho preto e amarelo para mover o painel ou use as setas do teclado com o cabeçalho em foco. O ícone da extensão mostra ou oculta o painel. A posição e a visibilidade ficam salvas no navegador.
 
-A Poké Bola do cabeçalho e das mensagens acompanha o estado da loja: centro **cinza** quando desligada, **verde** quando ativa e **amarelo** enquanto aguarda condições para operar. O texto permanece ao lado do indicador. As abas e os blocos usam ícones de suprimentos, exploração, ranks e Pokédex para facilitar a navegação.
+A cor no centro do indicador inspirado na Ultra Ball acompanha o estado da loja. O centro fica **cinza** quando a loja está desligada, **verde** quando está ativa e **amarelo** enquanto aguarda condições para operar. O texto permanece ao lado do indicador. As abas e os blocos usam ícones de suprimentos, exploração, ranks e Pokédex para facilitar a navegação.
 
 ### Repor Poké Bolas, poções e revives
 
@@ -126,4 +126,4 @@ O Assist atribui D = 1, C = 2, B = 3, A = 4, S = 5 e SS = 6. A média tem o mesm
 
 Os dados de configuração e histórico são armazenados no navegador. [Política de privacidade](PRIVACIDADE.md)
 
-Os catálogos de itens, hunts e ranks vêm da Pokepédia do MultiPoke. Os dados de XP base, o sprite de Dragonite e os ícones da equipe e da Pokédex vêm da PokéAPI. [Pokepédia](https://multipoke.io/pokepedia/hunts) · [PokéAPI](https://pokeapi.co/) · [Sprites](https://github.com/PokeAPI/sprites)
+Os catálogos de itens, hunts e ranks vêm da Pokepédia do MultiPoke. Os dados de XP base, os ícones da equipe e da Pokédex e o sprite de Rayquaza Shiny de HeartGold e SoulSilver vêm da PokéAPI. [Pokepédia](https://multipoke.io/pokepedia/hunts) · [PokéAPI](https://pokeapi.co/) · [Sprites](https://github.com/PokeAPI/sprites)
