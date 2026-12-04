@@ -29,8 +29,8 @@ jobs:
 
       - name: Validar e empacotar
         run: |
-          for arquivo in *.js scripts/*.cjs; do node --check "$arquivo"; done
-          node --test scripts/*.test.cjs
+          find src tests -type f \( -name '*.js' -o -name '*.cjs' \) -print0 | xargs -0 -r -n 1 node --check
+          node --test tests/*.test.cjs
           python3 scripts/chrome_web_store.py package multipoke-assist.zip
 
       - name: Disponibilizar o ZIP

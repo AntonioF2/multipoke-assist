@@ -10,7 +10,7 @@ const copiar = valor => JSON.parse(JSON.stringify(valor));
 
 test("renda da ficha e moedas do Registro usam as fontes atuais e aceitam zero", () => {
   const c = vm.createContext({});
-  vm.runInContext(fonte("analise-hunts.js"), c);
+  vm.runInContext(fonte("src/hunts/analise-hunts.js"), c);
   const decimal = valor => Number(valor?.replaceAll(".", "").replace(",", "."));
   assert.equal(c.lerRendaPorAbateHunt(new Map([["Renda bruta / abate", "33,4 Pokédollars"]]), [], decimal), 33.4);
   assert.equal(c.lerRendaPorAbateHunt(new Map(), ["Renda bruta média: 8,5 Pokédollars por abate, somando moedas."], decimal), 8.5);
@@ -32,7 +32,7 @@ test("a projeção usa o total nativo da guilda e aplica o valor informado só p
     getElementById: () => ({ dataset: { active: String(vip) } }),
   };
   const c = vm.createContext({ document });
-  vm.runInContext(fonte("analise-hunts.js"), c);
+  vm.runInContext(fonte("src/hunts/analise-hunts.js"), c);
   resumo = { textContent: "+25%" };
   assert.equal(c.lerBonusHunts(10).guilda, 1.25);
   resumo = undefined;
@@ -44,7 +44,7 @@ test("a projeção usa o total nativo da guilda e aplica o valor informado só p
 
 test("o banco conserva o formato legado e nunca usa drops como renda em moedas", async () => {
   const c = vm.createContext({ chrome: { runtime: { onMessage: { addListener() {} } } } });
-  vm.runInContext(fonte("banco-hunts.js"), c);
+  vm.runInContext(fonte("src/background/banco-hunts.js"), c);
   const equipe = JSON.stringify(["Treinador", [["p1", "Pikachu"]]]);
   const base = { equipe, area: "kanto-30b", hunt: "Viridian", segundos: 300, xp: 150, abates: 5, legado: false };
   const anterior = { ...base, id: "anterior", contexto: '["equipe",1]', data: 1, drops: 200 };
@@ -127,7 +127,7 @@ test("o Grind lê grupos fechados e confirma a favorita elegível de maior níve
       },
     },
   });
-  vm.runInContext(fonte("troca-hunts.js"), c);
+  vm.runInContext(fonte("src/hunts/troca-hunts.js"), c);
   const grind = c.criarTrocaHunts(id => campos[id], { formatar: String, treinador: () => "Treinador", podeInteragir: () => true });
   campos.iniciar();
   await grind.atualizar({ slug: "origem", segundos: 50 }, () => true);
@@ -158,7 +158,7 @@ test("a rodada de hunts grava cinco minutos com zero ganho e libera o Grind", as
       addEventListener() {}, createDocumentFragment: () => ({ append() {} }), createElement: () => ({ append() {} }),
     },
   });
-  vm.runInContext(fonte("testes-hunts.js"), c);
+  vm.runInContext(fonte("src/hunts/testes-hunts.js"), c);
   const equipe = { chave: JSON.stringify(["Treinador", []]) };
   const estado = { equipe, contexto: '["equipe",2]', cacada: { slug: "origem", hunt: "Origem", segundos: 60, abates: 0 } };
   const medidas = [], reservas = [];

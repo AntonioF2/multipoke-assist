@@ -15,7 +15,27 @@ from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 API = "https://chromewebstore.googleapis.com"
-FILES = ("economia.js", "avisos.js", "objetos-loot.js", "objetos-loja.js", "dados-hunts.js", "combate-hunts.js", "analise-hunts.js", "troca-hunts.js", "testes-hunts.js", "tierlist.js", "pokedex.js", "lives.js", "gerenciar-lives.js", "observar-live.js", "loja.js", "barra.js", "banco-hunts.js", "icone-128.png", "rayquaza-shiny.png")
+FILES = (
+    "assets/icone-128.png",
+    "assets/rayquaza-shiny.png",
+    "src/background/banco-hunts.js",
+    "src/background/barra.js",
+    "src/hunts/analise-hunts.js",
+    "src/hunts/combate-hunts.js",
+    "src/hunts/dados-hunts.js",
+    "src/hunts/testes-hunts.js",
+    "src/hunts/troca-hunts.js",
+    "src/jogo/avisos.js",
+    "src/jogo/economia.js",
+    "src/lives/gerenciar-lives.js",
+    "src/lives/lives.js",
+    "src/lives/observar-live.js",
+    "src/loja/loja.js",
+    "src/loja/objetos-loja.js",
+    "src/loja/objetos-loot.js",
+    "src/pokemon/pokedex.js",
+    "src/pokemon/tierlist.js",
+)
 UPLOAD_RUNNING = {"IN_PROGRESS", "UPLOAD_IN_PROGRESS"}
 
 

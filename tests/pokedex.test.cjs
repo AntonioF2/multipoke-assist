@@ -18,7 +18,7 @@ function banco(iniciais = []) {
     pedidoHunts: valor => Promise.resolve(valor),
     transacaoHunts: (colecoes, modo, executar) => executar({ objectStore: () => loja }),
   });
-  const fonteBanco = fonte("banco-hunts.js");
+  const fonteBanco = fonte("src/background/banco-hunts.js");
   vm.runInContext(fonteBanco.slice(fonteBanco.indexOf("function configurarPokedex("), fonteBanco.indexOf("chrome.runtime.onMessage")), c);
   const acao = (nome, dados = {}, treinador = "Ash") => c.configurarPokedex({ acao: "dex-global-" + nome, treinador, ...dados });
   return { acao, registros, avancar: ms => { agora += ms; } };
@@ -91,7 +91,7 @@ test("a aba usa uma única escolha e pausa ao trocar de bônus", async () => {
       return { ok: true, dados: regra };
     } } },
   });
-  vm.runInContext(fonte("dados-hunts.js") + "\n" + fonte("pokedex.js"), c);
+  vm.runInContext(fonte("src/hunts/dados-hunts.js") + "\n" + fonte("src/pokemon/pokedex.js"), c);
   const atualizar = c.criarPokedexAutomatica(campo, { treinador: () => "Ash" });
   const concluir = () => new Promise(resolve => setImmediate(resolve));
   await atualizar();

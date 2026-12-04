@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 const path = require("node:path");
 const raiz = path.resolve(__dirname, "..");
-const fonte = fs.readFileSync(path.join(raiz, "loja.js"), "utf8");
+const fonte = fs.readFileSync(path.join(raiz, "src/loja/loja.js"), "utf8");
 const trecho = (inicio, fim) => fonte.slice(fonte.indexOf(inicio), fonte.indexOf(fim, fonte.indexOf(inicio)));
 
 class Eventos {
@@ -36,7 +36,7 @@ function ambiente() {
   const contexto = vm.createContext({ document, WebSocket: Socket, URL, CustomEvent,
     location: { origin: "https://multipoke.io", host: "multipoke.io", pathname: "/jogar", href: "https://multipoke.io/jogar" } });
   contexto.window = contexto;
-  vm.runInContext(fs.readFileSync(path.join(raiz, "objetos-loja.js"), "utf8"), contexto);
+  vm.runInContext(fs.readFileSync(path.join(raiz, "src/loja/objetos-loja.js"), "utf8"), contexto);
   const leituras = [], comandos = [], resultados = [];
   for (const [tipo, destino] of [["objetos-loja", leituras], ["loja-comando", comandos], ["loja-resultado", resultados]]) {
     document.addEventListener(`multipoke:${tipo}`, event => destino.push(JSON.parse(event.detail)));

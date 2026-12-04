@@ -1,37 +1,49 @@
 {
   "manifest_version": 3,
   "name": "MultiPoke Assist",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "Suprimentos, vendas, hunts, Pokédex e ranks da equipe para o MultiPoke Idle.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApnvGZsZhu3tDWEk8PRRj0bN5PJ+Xfxpa5Mi1svJIc8c+MNcCz8TM7dSieFOnnroLm0upYdCUJ7/pQW6XU2RkKwtP+NpnsZ5mp+S8UPlY4+sCAWiL+qn4DuP/LYH1xQ8NnlJCfhQokmfySNGAxjraHGiGveQ+0T9DxYU4Pzp0TR3HVe7Zzpc9pO8mGKvghn+yPTm0/gcRdCH6Jz6D64Q4Bwxu4U3dO14nghfcPxIngi/vw32wFHXz0kwQNd8wRTjVzBEtYuDFDXaHeuLaWbNGvjroCjHKdRo2uQG1dvHsy7HOdw1lImdT9eSVj78OL+jaS5+TU8fwTebqJ59B3FqcpQIDAQAB",
   "permissions": ["scripting", "alarms"],
   "host_permissions": ["https://multipoke.io/*"],
   "background": {
-    "service_worker": "barra.js"
+    "service_worker": "src/background/barra.js"
   },
   "content_scripts": [
     {
       "matches": ["https://multipoke.io/jogar*"],
-      "js": ["objetos-loot.js", "objetos-loja.js"],
+      "js": ["src/loja/objetos-loot.js", "src/loja/objetos-loja.js"],
       "world": "MAIN",
       "run_at": "document_start"
     },
     {
       "matches": ["https://multipoke.io/jogar*"],
-      "js": ["economia.js", "avisos.js", "dados-hunts.js", "combate-hunts.js", "analise-hunts.js", "troca-hunts.js", "testes-hunts.js", "tierlist.js", "pokedex.js", "lives.js", "loja.js"],
+      "js": [
+        "src/jogo/economia.js",
+        "src/jogo/avisos.js",
+        "src/hunts/dados-hunts.js",
+        "src/hunts/combate-hunts.js",
+        "src/hunts/analise-hunts.js",
+        "src/hunts/troca-hunts.js",
+        "src/hunts/testes-hunts.js",
+        "src/pokemon/tierlist.js",
+        "src/pokemon/pokedex.js",
+        "src/lives/lives.js",
+        "src/loja/loja.js"
+      ],
       "run_at": "document_idle"
     },
     {
       "matches": ["https://multipoke.io/live-watch.html*"],
-      "js": ["observar-live.js"],
+      "js": ["src/lives/observar-live.js"],
       "run_at": "document_idle"
     }
   ],
   "web_accessible_resources": [
-    { "resources": ["icone-128.png", "rayquaza-shiny.png"], "matches": ["https://multipoke.io/*"] }
+    { "resources": ["assets/icone-128.png", "assets/rayquaza-shiny.png"], "matches": ["https://multipoke.io/*"] }
   ],
   "icons": {
-    "128": "icone-128.png"
+    "128": "assets/icone-128.png"
   },
   "action": {
     "default_title": "MultiPoke Assist — Mostrar ou ocultar painel"

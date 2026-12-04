@@ -128,7 +128,7 @@ const gerenciadorLives = (() => {
 
   async function instalarMonitor(aba) {
     if (!sala(aba)) return;
-    await chrome.scripting.executeScript({ target: { tabId: aba.id }, files: ["observar-live.js"] }).catch(() => {});
+    await chrome.scripting.executeScript({ target: { tabId: aba.id }, files: ["src/lives/observar-live.js"] }).catch(() => {});
   }
 
   async function apresentarSala(estado, aba) {

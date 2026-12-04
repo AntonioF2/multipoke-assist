@@ -119,7 +119,7 @@
     xp: '<path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z"/>',
   };
   const icone = nome => `<svg class="icone-interface" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${desenhos[nome]}</svg>`;
-  const iconeUltra = chrome.runtime.getURL("icone-128.png");
+  const iconeUltra = chrome.runtime.getURL("assets/icone-128.png");
   interfaceLoja.innerHTML = `
     <style>
       :host { position: fixed; bottom: 12px; left: 12px; z-index: 100000; color-scheme: dark;
@@ -380,7 +380,7 @@
       <summary id="cabecalho" aria-label="Abrir ou recolher MultiPoke Assist">
         <span id="seta-painel" title="Abrir ou recolher" aria-hidden="true"></span>
         <span id="arrastar" title="Segure e arraste para mover">
-          <img id="mascote-rayquaza" src="${chrome.runtime.getURL("rayquaza-shiny.png")}" alt="" title="Rayquaza Shiny"
+          <img id="mascote-rayquaza" src="${chrome.runtime.getURL("assets/rayquaza-shiny.png")}" alt="" title="Rayquaza Shiny"
             width="48" height="48" draggable="false">
           <span><span class="marca">MULTIPOKE</span><span class="titulo">Assist</span></span>
           <span id="estado" class="pokebola-status" role="status" title="Estado da reposição e venda automática">Offline</span>

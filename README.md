@@ -1,14 +1,23 @@
 # MultiPoke Assist
 
-O **MultiPoke Assist** reúne reposição de suprimentos, venda de loot e Pokémon, análise e troca de hunts, melhorias da Pokédex e ranks da equipe em uma extensão para o Chrome. Use o painel dentro do MultiPoke Idle para acessar as funções.
+O **MultiPoke Assist** é uma extensão para o Chrome que adiciona ao MultiPoke Idle um painel de suprimentos, vendas, hunts, Pokédex e ranks da equipe.
 
-**Versão 1.6.0**
+**Versão 1.6.1**
+
+## O que mudou na 1.6.1
+
+O código, as imagens e os testes foram organizados em pastas próprias. Atualize a pasta completa da extensão para carregar os módulos pelos novos caminhos.
+
+## O que mudou na 1.6.0
+
+- O **Grind** consulta também os grupos fechados do menu Caçada e prioriza a favorita acessível de maior nível, respeitando as restrições da equipe.
+- A **Pokédex** usa uma regra por treinador. Escolha **Shiny chance**, **Catch rate** ou **Loot** para todas as espécies registradas com Pontos Dex livres e ative a automação pelo painel.
 
 ## Instalar ou atualizar
 
 1. Na página do [repositório oficial](https://github.com/AntonioF2/multipoke-assist), clique em **Code → Download ZIP** e extraia a pasta. Se preferir usar Git, execute `git clone https://github.com/AntonioF2/multipoke-assist.git`.
 2. No perfil do Chrome em que você joga, abra `chrome://extensions` e ative o **Modo do desenvolvedor**.
-3. Clique em **Carregar sem compactação** e selecione a pasta que contém `manifest.json`.
+3. Clique em **Carregar sem compactação** e selecione a raiz extraída ou clonada que contém `manifest.json`.
 4. Abra o jogo e entre com seu treinador. [MultiPoke Idle](https://multipoke.io/jogar)
 
 Para atualizar, substitua os arquivos na pasta da extensão ou execute `git pull --ff-only` na branch `main` do clone. Depois clique em **Recarregar** no cartão da extensão e atualize a aba do jogo.
@@ -115,6 +124,33 @@ A escolha fica no IndexedDB por treinador. As configurações individuais antiga
 A aba **Tierlist** mostra o rank médio do time, os ranks individuais e os links para as fichas de cada integrante. O link para o catálogo oficial abre a busca e os filtros por espécie e rank da Pokepédia. [Catálogo de Pokémon](https://multipoke.io/pokepedia/pokemon)
 
 O Assist atribui D = 1, C = 2, B = 3, A = 4, S = 5 e SS = 6. A média tem o mesmo peso por integrante e arredonda 0,5 para cima. Por exemplo, S + A + B resulta em A. O resultado aguarda a identificação de todos os integrantes e inclui os Pokémon desmaiados que continuam na equipe.
+
+## Estrutura do repositório
+
+| Caminho | Conteúdo |
+| --- | --- |
+| `manifest.json` | Ponto de entrada da extensão, permissões e ordem de carregamento dos scripts |
+| `src/background/` | Service worker, ícone da barra do Chrome e armazenamento em IndexedDB |
+| `src/hunts/` | Análise, histórico, testes em caçada e troca automática do Grind |
+| `src/jogo/` | Acompanhamento do modo economia e fechamento de avisos |
+| `src/lives/` | Controle, gerenciamento e observação do player MultiPoke TV |
+| `src/loja/` | Painel, reposição, vendas e observadores de dados da loja |
+| `src/pokemon/` | Melhorias da Pokédex e ranks da equipe |
+| `assets/` | Ícone Ultra Ball e sprite do Rayquaza Shiny |
+| `tests/` | Testes automatizados |
+| `scripts/` | Empacotamento e publicação |
+| `.github/workflows/` | Validação e geração do ZIP no GitHub Actions |
+
+### Testar e empacotar
+
+Execute os comandos na raiz do repositório com Node.js e Python 3.
+
+```sh
+node --test tests/*.test.cjs
+python scripts/chrome_web_store.py package multipoke-assist.zip
+```
+
+O ZIP contém o manifesto e os arquivos usados pela extensão. O GitHub Actions também valida a sintaxe e disponibiliza o pacote como artefato da execução.
 
 ## Versionamento
 

@@ -23,7 +23,7 @@ test("o acompanhamento de modo economia respeita diálogo e preferência", () =>
     localStorage: { getItem: chave => armazenamento.get(chave), setItem: (chave, valor) => armazenamento.set(chave, valor) },
     setInterval: executar => { tick = executar; },
   });
-  vm.runInContext(fonte("economia.js"), c);
+  vm.runInContext(fonte("src/jogo/economia.js"), c);
   const opcao = { getRootNode: () => ({}), addEventListener(evento, executar) { this[evento] = executar; } };
   c.configurarEconomia(opcao);
   assert.equal(painel.scrollTop, 0);
@@ -62,7 +62,7 @@ test("avisos respeitam diálogo, preferência de Holo e espera entre novas tenta
     localStorage: { getItem: () => '{"holo":false}', setItem() {} },
     setTimeout: (executar, atraso) => { agendado = { executar, atraso }; }, clearTimeout() {},
   });
-  vm.runInContext(fonte("avisos.js"), c);
+  vm.runInContext(fonte("src/jogo/avisos.js"), c);
   c.configurarAvisos(campo);
   await agendado.executar();
   assert.equal(cliques, 0);
@@ -97,7 +97,7 @@ test("o catálogo de lives identifica elegibilidade e rejeita dados Twitch desat
       return { ok: true, json: async () => payload };
     },
   });
-  const codigo = fonte("gerenciar-lives.js");
+  const codigo = fonte("src/lives/gerenciar-lives.js");
   vm.runInContext(codigo.slice(codigo.indexOf("  async function consultarCatalogo("), codigo.indexOf("  const descricoes")), c);
   assert.deepEqual(Array.from(await c.consultarCatalogo(), canal => canal.recompensa), [true, false, false]);
   payload = { ...payload, providerStale: { twitch: true } };
