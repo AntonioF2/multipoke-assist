@@ -4,18 +4,7 @@ O **MultiPoke Assist** é uma extensão para o Chrome que adiciona ao MultiPoke 
 
 **Versão 1.6.2**
 
-## O que mudou na 1.6.2
-
-A loja deixou de vender loot automaticamente. As configurações de reposição e os filtros de venda de Pokémon continuam disponíveis, inclusive ao retomar uma sessão que usava a venda de loot.
-
-## O que mudou na 1.6.1
-
-O código, as imagens e os testes foram organizados em pastas próprias. Atualize a pasta completa da extensão para carregar os módulos pelos novos caminhos.
-
-## O que mudou na 1.6.0
-
-- O **Grind** consulta também os grupos fechados do menu Caçada e prioriza a favorita acessível de maior nível, respeitando as restrições da equipe.
-- A **Pokédex** usa uma regra por treinador. Escolha **Shiny chance**, **Catch rate** ou **Loot** para todas as espécies registradas com Pontos Dex livres e ative a automação pelo painel.
+[Histórico de versões e regras de versionamento](docs/versionamento/README.md)
 
 ## Instalar ou atualizar
 
@@ -127,6 +116,7 @@ O Assist atribui D = 1, C = 2, B = 3, A = 4, S = 5 e SS = 6. A média tem o mesm
 | `src/loja/` | Painel, reposição, venda de Pokémon e observação de dados da loja |
 | `src/pokemon/` | Melhorias da Pokédex e ranks da equipe |
 | `assets/` | Ícone Ultra Ball e sprite do Rayquaza Shiny |
+| [`docs/versionamento/`](docs/versionamento/README.md) | Histórico de mudanças e regras de versionamento |
 | `tests/` | Testes automatizados |
 | `scripts/` | Empacotamento e publicação |
 | `.github/workflows/` | Validação e geração do ZIP no GitHub Actions |
@@ -141,16 +131,6 @@ python scripts/chrome_web_store.py package multipoke-assist.zip
 ```
 
 O ZIP contém o manifesto e os arquivos usados pela extensão. O GitHub Actions também valida a sintaxe e disponibiliza o pacote como artefato da execução.
-
-## Versionamento
-
-O `manifest.json` é a referência da versão distribuída. A versão no README deve ser igual à do manifesto. Cada versão distribuída recebe uma tag `vMAJOR.MINOR.PATCH` no commit correspondente e seu número é reservado àquele pacote.
-
-- **PATCH** para correções e ajustes visuais compatíveis.
-- **MINOR** para recursos novos ou mudanças relevantes de funcionalidade que preservem a compatibilidade dos dados. Reinicie o PATCH em zero.
-- **MAJOR** para mudanças incompatíveis com dados ou integrações suportados. Reinicie MINOR e PATCH em zero.
-
-O projeto usa três números. O Chrome compara os componentes do manifesto em ordem numérica. [Versionamento semântico](https://semver.org/lang/pt-BR/) · [Versão no manifesto do Chrome](https://developer.chrome.com/docs/extensions/reference/manifest/version)
 
 ## Privacidade e créditos
 
