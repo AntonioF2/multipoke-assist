@@ -8,12 +8,11 @@
     produto: ["id", "name", "kind", "quantity", "priceGold", "buyGold", "shopGoldEnabled"],
     pokemon: ["id", "quality", "ivTotal", "saleValue", "starter", "locked", "shiny", "holo", "reserved", "breedingBox"],
     equipe: ["id"],
-    loot: ["id", "itemId", "name", "quantity", "npcPrice", "evolutionStone", "shopBoost", "breedingPheromone"],
   };
-  const raizes = { trainer: "treinador", online: "identidade", balls: "produto", supplies: "produto", inventory: "loot", collection: "pokemon", team: "equipe" };
-  const listas = new Set(["balls", "supplies", "inventory", "collection", "team"]);
+  const raizes = { trainer: "treinador", online: "identidade", balls: "produto", supplies: "produto", collection: "pokemon", team: "equipe" };
+  const listas = new Set(["balls", "supplies", "collection", "team"]);
   const proibidas = new Set(["__proto__", "constructor", "prototype"]);
-  const tipos = new Set(["buy-ball", "buy-supply", "sell-loot-bulk", "sell-pokemon-bulk"]);
+  const tipos = new Set(["buy-ball", "buy-supply", "sell-pokemon-bulk"]);
   let atual, estado = null, sequencia = null, colecao = null, publicado;
   const inteiro = valor => Number.isSafeInteger(valor) && valor >= 0;
   const identidade = valor => typeof valor === "string" && valor.length > 0 && valor.length <= 256;
@@ -162,7 +161,6 @@
             if (tipos.has(comando?.type) && identidade(comando.requestId)) {
               const copia = { type: comando.type, requestId: comando.requestId };
               for (const chave of ["ballId", "supplyId", "quantity"]) if (inteiro(comando[chave])) copia[chave] = comando[chave];
-              if (Array.isArray(comando.items)) copia.items = comando.items.map(item => ({ itemId: item.itemId, quantity: item.quantity }));
               if (Array.isArray(comando.pokemonIds)) copia.pokemonIds = comando.pokemonIds.filter(identidade);
               emitir("multipoke:loja-comando", copia);
             }

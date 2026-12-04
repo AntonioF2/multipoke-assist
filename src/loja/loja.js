@@ -66,7 +66,6 @@
     posicionar();
   }
 
-  const LIMITE_LOOT = 10_000;
   const LIMITE_LOTE_POKEMON = 20;
   const QUALIDADE_LENDARIA = 1.70;
   const INTERVALO_VENDA = 30_000;
@@ -114,7 +113,7 @@
     dex: '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="10" cy="8" r="2"/><path d="M14 7h2M8 14h8m-8 3h5"/>',
     pocao: '<path d="M9 3h6v4l3 5v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7l3-5V3ZM9 7h6M6 14h12"/>',
     revive: '<path d="m12 3 7 9-7 9-7-9 7-9ZM5 12h14M12 3l-3 9 3 9 3-9-3-9Z"/>',
-    loot: '<path d="m12 3 9 5-9 5-9-5 9-5ZM3 8v9l9 5 9-5V8M12 13v9M8 5l9 5"/>',
+    renda: '<circle cx="12" cy="12" r="9"/><path d="M14.5 8.5h-4a1.75 1.75 0 0 0 0 3.5h3a1.75 1.75 0 0 1 0 3.5h-4M12 7v10"/>',
     live: '<rect x="3" y="5" width="18" height="13" rx="2"/><path d="m10 9 5 3-5 3V9Zm-2 12h8m-4-3v3"/>',
     xp: '<path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z"/>',
   };
@@ -272,14 +271,6 @@
       fieldset:disabled .campo { color: var(--secundario); }
       :is(a, summary, button, select, input, [tabindex]):focus-visible { outline: 2px solid var(--amarelo); outline-offset: 2px; }
       #painel > summary:focus-visible { outline-color: var(--amarelo); outline-offset: -3px; }
-      #buscar-loot { width: 100%; margin-bottom: 10px; }
-      .loot { display: grid; max-height: 210px; overflow: auto; scrollbar-width: thin; }
-      .regra-loot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px;
-        padding: 10px 0; border-bottom: 1px solid var(--borda); }
-      .regra-loot:last-child { border-bottom: 0; }
-      .controles-loot { display: grid; gap: 7px; }
-      .controles-loot label { display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 11px; }
-      .loot small { display: block; margin-top: 2px; }
       .acoes-loja { position: sticky; bottom: 0; z-index: 2; display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 12px 14px;
         background: var(--fundo); border-top: 1px solid var(--borda); box-shadow: 0 -4px 12px #0004; }
@@ -355,7 +346,7 @@
         width: 27px; height: 27px; margin: 1px 0 8px 12px; }
       .hunt-resumo { border-left: 3px solid var(--borda-realce); }
       .resumo-xp { border-left-color: var(--amarelo); }
-      .resumo-drops { border-left-color: var(--amarelo-claro); }
+      .resumo-renda { border-left-color: var(--amarelo-claro); }
       .hunt-resumo strong { display: flex; align-items: center; gap: 6px; }
       .hunt-resumo strong .icone-interface { width: 15px; height: 15px; }
       #live-status { padding: 10px 11px; background: var(--controle); border: 1px solid var(--borda);
@@ -421,22 +412,6 @@
           </label>
           <p class="nota">Escolha no Auto Helper quais itens o jogo deve usar. Aqui você configura a compra.</p>
         </section>
-        <section class="bloco-config" aria-labelledby="titulo-loot">
-          <h3 id="titulo-loot" class="titulo-bloco">${icone("loot")}Venda de loot</h3>
-          <p class="descricao">Venda itens do inventário aceitos pela Loja NPC. O loot comum das hunts já entra como Pokédollars.</p>
-          <label class="campo"><span>Venda automática</span><select id="modo-venda">
-            <option value="">Desligada</option>
-            <option value="marcados">Somente marcados para venda</option>
-            <option value="baratos">Abaixo de 10.000 e itens marcados</option>
-          </select></label>
-          <details id="regras-loot" class="regras">
-            <summary>Permissões de venda por item</summary>
-            <div class="conteudo-regras">
-              <input id="buscar-loot" type="search" placeholder="Buscar por nome ou ID" aria-label="Buscar loot por nome ou ID">
-              <div id="loot" class="loot">Carregando o catálogo de loot…</div>
-            </div>
-          </details>
-        </section>
         <details id="regras-pokemon" class="bloco-config regras">
           <summary><span class="titulo-bloco">${icone("bola")}<span>Venda de Pokémon<small>Filtros de qualidade e IV</small></span></span></summary>
           <div class="conteudo-regras">
@@ -456,7 +431,7 @@
       <div class="acoes-loja">
         <button id="alternar" type="button">Iniciar loja</button>
         <a id="abrir-auto-catch" href="https://multipoke.io/pokepedia/guias/auto-helper" target="_blank" rel="noopener noreferrer">Captura no Auto Helper ↗</a>
-        <p id="mensagem" class="pokebola-status" role="status">Configure os itens que deseja comprar, vender ou proteger.</p>
+        <p id="mensagem" class="pokebola-status" role="status">Configure a reposição de suprimentos ou a venda de Pokémon.</p>
       </div>
       <details class="regras opcoes-jogo">
         <summary>Modo economia e avisos</summary>
@@ -497,7 +472,7 @@
             aria-describedby="hunt-guilda-ajuda">
         </label>
         <small id="hunt-guilda-ajuda">Use o total informado pela guilda quando ele estiver indisponível para leitura.</small>
-        <div class="hunt-resumo resumo-drops"><strong>${icone("loot")}Melhor estimativa de renda bruta</strong><span id="hunt-estimativa-renda"></span></div>
+        <div class="hunt-resumo resumo-renda"><strong>${icone("renda")}Melhor estimativa de renda bruta</strong><span id="hunt-estimativa-renda"></span></div>
         <p><small id="hunt-estimativa-status"></small></p>
         <details class="regras">
           <summary>Comparar hunts e golpes</summary>
@@ -506,7 +481,7 @@
         <p><small>Renda bruta estimada por abate. Custos, capturas e itens especiais ficam à parte. Ritmo estimado com tipos e golpes de poder fixo. Atributos de referência e encontros da Pokepédia. XP base da PokéAPI.</small></p>
         <h3>Ganhos medidos no jogo</h3>
         <div class="hunt-resumo resumo-xp"><strong>${icone("xp")}Melhor XP/h medido</strong><span id="hunt-melhor-xp"></span></div>
-        <div class="hunt-resumo resumo-drops"><strong>${icone("loot")}Melhor renda em moedas por hora</strong><span id="hunt-melhor-renda"></span></div>
+        <div class="hunt-resumo resumo-renda"><strong>${icone("renda")}Melhor renda em moedas por hora</strong><span id="hunt-melhor-renda"></span></div>
         <p id="hunt-medicao" role="status"></p>
         <details class="regras">
           <summary>Histórico da mesma equipe</summary>
@@ -613,14 +588,8 @@
   const camposCompra = [...tiposCompra.flatMap(tipo => [tipo, `${tipo}-min`, `${tipo}-qtd`]), "reserva"];
   const camposPokemon = ["pokemon-qualidade", "pokemon-iv", "pokemon-condicao"];
   const escolhasCompra = new Map();
-  const regrasLoot = new Map();
-  const objetosLoot = new Map();
   let estadoLoja = null;
   const objetosDaLoja = () => estadoLoja?.conectada === true && estadoLoja.trainer?.name === treinador() ? estadoLoja : null;
-  let estoqueLoot = new Map();
-  let catalogo;
-  let proximaConsultaCatalogo = 0;
-  let catalogoPublicoLido = false;
   let sessao = null;
   let ocupada = false;
   let estoqueLido = false;
@@ -638,61 +607,8 @@
     }, { capture: true, passive: true });
   }
 
-  async function carregarCatalogo() {
-    if (catalogoPublicoLido || Date.now() < proximaConsultaCatalogo) return;
-    proximaConsultaCatalogo = Date.now() + 60_000;
-    const resposta = await fetch("/pokepedia/itens", {
-      credentials: "omit", redirect: "error", signal: AbortSignal.timeout(8000),
-    });
-    if (!resposta.ok) throw new Error("Catálogo de loot indisponível.");
-    const modelo = document.createElement("template");
-    modelo.innerHTML = await resposta.text();
-    const itens = new Map();
-    for (const item of modelo.content.querySelectorAll('article[data-filter-kind="loot"]')) {
-      const nome = texto(item, "h2");
-      const id = item.dataset.filterNumber;
-      if (!nome || !/^\d+$/.test(id)) continue;
-      // A disponibilidade de obtenção não determina se o loot pode ser vendido.
-      // A Pokepédia usa o preço resumido e o texto novo de venda à Loja NPC.
-      const descricao = texto(item, "p").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-      const preco = numero(descricao.match(/^venda(?:\s*·\s*|\s+a loja npc por\s+)([\d.]+)\s+pokedollars(?:\s+cada(?:\.|$)|$)/)?.[1]);
-      const vendavel = inteiro(preco, 1, Number.MAX_SAFE_INTEGER);
-      const objeto = objetosLoot.get(`id:${id}`);
-      itens.set(chaveLoot(`id:${id}`, nome), { id, nome, preco, vendavel, ...objeto });
-    }
-    if (!itens.size) throw new Error("A Pokepédia não apresentou o catálogo de loot esperado.");
-    // Completa entradas ausentes sem substituir o preço já conferido na loja ou nos objetos.
-    catalogo ??= new Map();
-    for (const [chave, item] of itens) if (!catalogo.has(chave)) catalogo.set(chave, item);
-    catalogoPublicoLido = true;
-  }
-
-  const chaveLoot = (id, nome) => /^id:\d+$/.test(id) ? id : `${id}:${normalizar(nome)}`;
-  const chaveRegras = () => `multipoke.auto-loja.loot.${treinadorConfigurado}`;
   const chaveCompra = id => `multipoke.auto-loja.compra.${treinadorConfigurado}.${id}`;
   const chavePokemon = id => `multipoke.auto-loja.pokemon.${treinadorConfigurado}.${id}`;
-
-  document.addEventListener("multipoke:objetos-loot", event => {
-    if (typeof event.detail !== "string" || event.detail.length > 2_000_000) return;
-    let dados;
-    try { dados = JSON.parse(event.detail); } catch { return; }
-    if (!Array.isArray(dados) || dados.length > 10000 || !dados.every(item =>
-      inteiro(item?.id, 1, Number.MAX_SAFE_INTEGER) && typeof item.nome === "string" && item.nome.length > 0 && item.nome.length <= 200 &&
-      inteiro(item.preco, 0, Number.MAX_SAFE_INTEGER) && typeof item.vendavel === "boolean" && (!item.vendavel || item.preco > 0) &&
-      (item.bloqueado === undefined || typeof item.bloqueado === "boolean")) ||
-      new Set(dados.map(item => item.id)).size !== dados.length) return;
-    objetosLoot.clear();
-    for (const item of dados) objetosLoot.set(`id:${item.id}`, { id: String(item.id), nome: item.nome, preco: item.preco,
-      vendavel: item.vendavel, bloqueado: item.bloqueado ?? (!item.vendavel && item.preco > 0) });
-    if (!dados.length) return;
-    catalogo ??= new Map();
-    for (const [chave, item] of objetosLoot) {
-      // Preço zero em suprimentos e moedas não transforma esses itens em loot.
-      if (item.preco > 0 || catalogo.has(chave)) catalogo.set(chave, item);
-    }
-    mostrarCatalogo();
-  });
-  document.dispatchEvent(new Event("multipoke:consultar-objetos-loot"));
 
   document.addEventListener("multipoke:objetos-loja", event => {
     if (typeof event.detail !== "string" || event.detail.length > 30_000_000) { estadoLoja = null; return; }
@@ -702,7 +618,7 @@
       if (!dados || typeof dados !== "object" || typeof dados.conectada !== "boolean" ||
           typeof dados.trainer?.name !== "string" ||
           ![dados.trainer.pokedollars, dados.trainer.gold].some(valor => inteiro(valor, 0, Number.MAX_SAFE_INTEGER)) ||
-          !["balls", "supplies", "inventory", "collection", "team"].every(chave => dados[chave] === undefined ||
+          !["balls", "supplies", "collection", "team"].every(chave => dados[chave] === undefined ||
             Array.isArray(dados[chave]) && dados[chave].length <= 100_000)) { estadoLoja = null; return; }
       estadoLoja = dados;
     } catch { estadoLoja = null; }
@@ -725,20 +641,6 @@
     }
   }
 
-  function carregarRegras() {
-    regrasLoot.clear();
-    try {
-      const salvas = JSON.parse(localStorage.getItem(chaveRegras()));
-      for (const [chave, regra] of Object.entries(salvas ?? {})) {
-        if (!["vender", "vender-acima-do-limite", "proteger"].includes(regra)) continue;
-        const id = chave.match(/^id:(\d+)(?::|$)/)?.[1];
-        const atual = id ? `id:${id}` : chave;
-        // Preserva bloqueios legados, inclusive se houver duas regras para o mesmo ID.
-        if (regrasLoot.get(atual) !== "proteger") regrasLoot.set(atual, regra);
-      }
-    } catch { /* As regras podem ser usadas nesta aba sem armazenamento. */ }
-  }
-
   function produto(linha) {
     const id = linha.dataset.shopRow;
     if (!/^(ball|supply):\d+$/.test(id)) return null;
@@ -754,31 +656,6 @@
     return tipo && inteiro(estoque, 0, Number.MAX_SAFE_INTEGER) && inteiro(preco, 1, Number.MAX_SAFE_INTEGER)
       ? { id, tipo, nome, estoque, preco, linha } : null;
   }
-
-  function pilha(caixa) {
-    const linha = caixa.closest(".loot-ledger-row");
-    const id = caixa.dataset.lootSelect;
-    const nome = texto(linha, ".loot-identity strong");
-    const objeto = objetosLoot.get(id);
-    const inventario = objetosDaLoja()?.inventory?.find(item => Number(item.id ?? item.itemId) === Number(id?.slice(3)));
-    const preco = inventario?.npcPrice ?? objeto?.preco;
-    const controle = linha.querySelector("input[data-loot-sale-qty]");
-    const maximo = Number(controle?.dataset.uiIntegerMax ?? controle?.max);
-    const estoque = inventario?.quantity;
-    const digitado = controle?.type === "number" ? controle.valueAsNumber : numero(controle?.value);
-    const chave = chaveLoot(id, nome);
-    if (!/^id:\d+$/.test(id) || !nome || caixa.disabled || objeto?.bloqueado || inventario?.evolutionStone ||
-        inventario?.shopBoost || inventario?.breedingPheromone || !inteiro(preco, 1, Number.MAX_SAFE_INTEGER) ||
-        maximo !== estoque ||
-        !inteiro(estoque, 1, Number.MAX_SAFE_INTEGER)) return null;
-    // Cruza os objetos com os controles habilitados da Loja NPC.
-    catalogo ??= new Map();
-    catalogo.set(chave, { id: id.slice(3), nome, preco, vendavel: true });
-    return { chave, nome, preco, estoque, qtd: inteiro(digitado, 1, estoque) ? digitado : estoque, caixa };
-  }
-
-  const seletorLoot = ".loot-ledger-row [data-loot-select]";
-  const pilhas = () => Array.from(loja().querySelectorAll(seletorLoot), pilha).filter(Boolean);
 
   function produtoPorId(id) {
     const linha = loja().querySelector(`[data-shop-row="${CSS.escape(id)}"]`);
@@ -803,95 +680,9 @@
         if (select.options[i + 1].text !== rotulo) select.options[i + 1].text = rotulo;
       }
     }
-    if (loja().querySelector('[data-bag-sale-tab="loot"][aria-selected="true"], .loot-filters')) {
-      const anterior = estoqueLoot;
-      estoqueLoot = new Map(pilhas().map(item => [item.chave, item.estoque]));
-      if (estoqueLoot.size !== anterior.size || [...estoqueLoot].some(([chave, quantidade]) => anterior.get(chave) !== quantidade)) {
-        mostrarCatalogo();
-      }
-    }
     const gold = saldo();
     escrever(campo("estoque-status"), Number.isFinite(gold) ? `Saldo na loja: ${formatar(gold)} Pokédollars.`
       : "Aguardando o saldo da loja.");
-  }
-
-  function atualizarRotuloLoot(rotulo) {
-    const chave = rotulo.dataset.estoqueLoot;
-    const item = catalogo.get(chave);
-    const estoque = estoqueLoot.get(chave);
-    const partes = [`#${item.id}`];
-    if (Number.isFinite(item.preco)) partes.push(`${formatar(item.preco)} por unidade`);
-    if (estoque) partes.push(`${formatar(estoque)} na loja`);
-    if (!item.vendavel) partes.push(item.bloqueado ? "protegido pelas regras do jogo" : "sem preço de venda ao NPC no catálogo");
-    else if (regrasLoot.get(chave) === "proteger") partes.push("venda bloqueada por você");
-    else if (item.preco >= LIMITE_LOOT && regrasLoot.get(chave) !== "vender-acima-do-limite") partes.push("exige permissão explícita");
-    escrever(rotulo, partes.join(" · "));
-  }
-
-  function lootPermitido(chave, modo, precoAtual) {
-    const item = catalogo?.get(chave);
-    const regra = regrasLoot.get(chave);
-    if (!item?.vendavel || regra === "proteger") return false;
-    if (regra === "vender-acima-do-limite") return true;
-    const abaixoDoLimite = item.preco < LIMITE_LOOT && (precoAtual ?? item.preco) < LIMITE_LOOT;
-    return abaixoDoLimite && (regra === "vender" || modo === "baratos");
-  }
-
-  function mostrarCatalogo() {
-    const lista = campo("loot");
-    if (!catalogo) {
-      lista.textContent = "Catálogo de loot indisponível. A leitura será repetida automaticamente.";
-      return;
-    }
-    const busca = normalizar(campo("buscar-loot").value.trim()).replace(/^#/, "");
-    const modo = campo("modo-venda").value || "baratos";
-    const linhas = document.createDocumentFragment();
-    const itens = [...catalogo].filter(([chave, item]) => busca
-      ? item.id.includes(busca) || normalizar(item.nome).includes(busca)
-      : estoqueLoot.has(chave) || regrasLoot.has(chave));
-    itens.sort(([a, itemA], [b, itemB]) => Number(estoqueLoot.has(b)) - Number(estoqueLoot.has(a)) ||
-      itemA.nome.localeCompare(itemB.nome, "pt-BR"));
-    for (const [chave, item] of itens) {
-      const linha = document.createElement("div");
-      linha.className = "regra-loot";
-      const nome = document.createElement("span");
-      const rotulo = document.createElement("small");
-      rotulo.dataset.estoqueLoot = chave;
-      atualizarRotuloLoot(rotulo);
-      nome.append(item.nome, rotulo);
-      const controles = document.createElement("span");
-      controles.className = "controles-loot";
-      controles.innerHTML = `
-        <label><input type="checkbox">Permitir venda</label>
-        <label><input type="checkbox">Bloquear venda</label>`;
-      const [permitir, bloquear] = controles.querySelectorAll("input");
-      permitir.disabled = !item.vendavel;
-      bloquear.disabled = !item.vendavel && !regrasLoot.has(chave);
-      permitir.setAttribute("aria-label", `Permitir venda de ${item.nome} #${item.id}`);
-      bloquear.setAttribute("aria-label", `Bloquear venda de ${item.nome} #${item.id}`);
-      const atualizar = () => {
-        permitir.checked = lootPermitido(chave, modo);
-        bloquear.checked = regrasLoot.get(chave) === "proteger";
-      };
-      const salvar = regra => {
-        if ((item.vendavel || regrasLoot.has(chave)) && treinador() === treinadorConfigurado) {
-          if (regra) regrasLoot.set(chave, regra);
-          else regrasLoot.delete(chave);
-          try { localStorage.setItem(chaveRegras(), JSON.stringify(Object.fromEntries(regrasLoot))); }
-          catch { /* Mantém as regras nesta aba. */ }
-        }
-        atualizar();
-      };
-      const regraVenda = item.preco >= LIMITE_LOOT ? "vender-acima-do-limite" : "vender";
-      permitir.addEventListener("change", () => salvar(permitir.checked ? regraVenda : "proteger"));
-      bloquear.addEventListener("change", () => salvar(bloquear.checked ? "proteger" : ""));
-      atualizar();
-      linha.append(nome, controles);
-      linhas.append(linha);
-    }
-    if (linhas.childElementCount) lista.replaceChildren(linhas);
-    else lista.textContent = busca ? "Nenhum item corresponde à busca."
-      : "Nenhum item vendável encontrado no estoque. Busque por nome ou ID para consultar o catálogo.";
   }
 
   function abaLoja(tipo) {
@@ -944,13 +735,10 @@
       const chave = esperado.type === "buy-ball" ? "ballId" : "supplyId";
       return recebido[chave] === esperado[chave] && recebido.quantity === esperado.quantity;
     }
-    if (esperado.type === "sell-pokemon-bulk") {
-      return Array.isArray(recebido.pokemonIds) && recebido.pokemonIds.length === esperado.pokemonIds.length &&
-        new Set(recebido.pokemonIds).size === esperado.pokemonIds.length && recebido.pokemonIds.every(id => esperado.pokemonIds.includes(id));
-    }
-    return Array.isArray(recebido.items) && recebido.items.length === esperado.items.length &&
-      new Set(recebido.items.map(item => item.itemId)).size === esperado.items.length && recebido.items.every(item =>
-        esperado.items.some(alvo => alvo.itemId === item.itemId && alvo.quantity === item.quantity));
+    return esperado.type === "sell-pokemon-bulk" && Array.isArray(recebido.pokemonIds) &&
+      recebido.pokemonIds.length === esperado.pokemonIds.length &&
+      new Set(recebido.pokemonIds).size === esperado.pokemonIds.length &&
+      recebido.pokemonIds.every(id => esperado.pokemonIds.includes(id));
   }
 
   function comprovante(reservar, disparar, esperado, atualizou) {
@@ -1061,69 +849,6 @@
       [regra.tipo === "bola" ? "ballId" : "supplyId"]: Number(item.id.split(":")[1]), quantity: regra.qtd },
     () => saldo() <= saldoAntes - custo && produtoPorId(item.id)?.estoque > item.estoque);
     return aviso ?? (concluida ? `Comprou ${pedido}` : undefined);
-  }
-
-  async function vender(modo, reservar) {
-    abaLoja("loot");
-    const permitido = item => item && lootPermitido(item.chave, modo, item.preco);
-    const alvo = new Map();
-    const disponiveis = pilhas();
-    for (const item of disponiveis) {
-      if (permitido(item)) alvo.set(item.chave, item.caixa.dataset.lootSelect);
-    }
-    if (!alvo.size) {
-      if (!disponiveis.length) return loja().querySelector(seletorLoot)
-        ? "Não foi possível validar os dados das pilhas de loot da Loja NPC. Aguardando nova leitura."
-        : "Nenhum loot vendável encontrado nos controles da Loja NPC.";
-      const bloqueados = disponiveis.filter(item => regrasLoot.get(item.chave) === "proteger").length;
-      const caros = disponiveis.filter(item => item.preco >= LIMITE_LOOT && regrasLoot.get(item.chave) !== "vender-acima-do-limite").length;
-      return `Loot conferido: ${bloqueados} tipos bloqueados, ${caros} a partir de 10.000 sem autorização${modo === "marcados" ? "; demais itens exigem marcação individual" : ""}.`;
-    }
-
-    const limpar = () => loja()?.querySelector("[data-clear-loot-selection]:not(:disabled)");
-    const marcadas = () => loja().querySelectorAll(`${seletorLoot}:checked`);
-    limpar()?.click();
-    if (!loja() || modal() || limpar() || marcadas().length) {
-      throw new Error("Não foi possível limpar a seleção de loot antes da venda.");
-    }
-
-    const inicio = interacoes;
-    try {
-      // A loja pode recriar os controles após cada clique.
-      for (const [chave, id] of alvo) {
-        const caixa = loja()?.querySelector(`.loot-ledger-row [data-loot-select="${CSS.escape(id)}"]`);
-        const item = caixa && pilha(caixa);
-        if (item?.chave === chave) caixa.click();
-      }
-      const itens = Array.from(marcadas(), pilha);
-      if (itens.length !== alvo.size || !itens.every(item => permitido(item) && alvo.has(item.chave)) ||
-          new Set(itens.map(item => item.chave)).size !== alvo.size) {
-        throw new Error("A seleção da loja mudou antes da venda.");
-      }
-      const total = itens.reduce((soma, item) => soma + item.qtd * item.preco, 0);
-      const quantidade = itens.reduce((soma, item) => soma + item.qtd, 0);
-      if (!Number.isSafeInteger(total) || !Number.isSafeInteger(quantidade)) throw new Error("Total da venda inválido.");
-      const botao = loja().querySelector("[data-bulk-sell-loot]:not(:disabled)");
-      const concluida = await comprovante(reservar, () => {
-        if (!botao || modal()) return false;
-        botao.click();
-        const dialogo = modal();
-        if (!dialogo) return confirmacaoOculta("loot");
-        return confirmar(dialogo, "Confirmar venda de loot", "Vender", dialogo => {
-          const revisao = [...dialogo.querySelectorAll(".ui-confirm__items strong")].map(no => no.textContent.trim()).sort();
-          const esperado = itens.map(item => `${item.nome} ×${formatar(item.qtd)}`).sort();
-          return revisao.length === esperado.length && revisao.every((nome, i) => nome === esperado[i]) &&
-            [...dialogo.querySelectorAll(".ui-confirm__details dd")].at(-1)?.textContent.trim() === `$ ${formatar(total)}`;
-        });
-      }, { type: "sell-loot-bulk", items: itens.map(item => ({ itemId: Number(item.chave.slice(3)), quantity: item.qtd })) },
-      () => Array.isArray(objetosDaLoja()?.inventory) && itens.every(item => {
-        const atual = objetosDaLoja().inventory.find(loot => Number(loot.id ?? loot.itemId) === Number(item.chave.slice(3)));
-        return (atual?.quantity ?? 0) <= item.estoque - item.qtd;
-      }));
-      if (concluida) return `Vendeu ${formatar(quantidade)} loots por ${formatar(total)} Pokédollars`;
-    } finally {
-      if (inicio === interacoes && !modal()) limpar()?.click();
-    }
   }
 
   function pokemonDoObjeto(id, filtro) {
@@ -1295,18 +1020,17 @@
       const salva = JSON.parse(sessionStorage.getItem(chaveSessao));
       if (!salva || typeof salva.treinador !== "string" || !salva.treinador ||
           !Array.isArray(salva.compras) || salva.compras.length > tiposCompra.length ||
-          !["", "baratos", "marcados"].includes(salva.modoVenda) ||
           !inteiro(salva.reserva, 0, 999_999_999)) return null;
       const compras = salva.compras.map(regra => {
         if (regra?.tipo !== undefined || typeof regra?.id !== "string") return regra;
         // Sessões antigas só compravam bolas e poções.
         return { ...regra, tipo: regra.id.startsWith("ball:") ? "bola" : "pocao" };
       });
-      if (!compras.length && !salva.modoVenda && !salva.filtroPokemon) return null;
+      if (!compras.length && !salva.filtroPokemon) return null;
       if (!compras.every(compraValida) || new Set(compras.map(regra => regra.tipo)).size !== compras.length ||
           new Set(compras.map(regra => regra.id)).size !== compras.length ||
           (salva.filtroPokemon && !filtroPokemonValido(salva.filtroPokemon))) return null;
-      return { ...salva, compras };
+      return { treinador: salva.treinador, compras, filtroPokemon: salva.filtroPokemon ?? null, reserva: salva.reserva };
     } catch { return null; }
   }
 
@@ -1393,23 +1117,13 @@
     const continua = () => sessao === atual && treinador() === atual.treinador &&
       inicio === interacoes && !document.hidden && jogoDisponivel() && objetosDaLoja();
     const compras = atual.compras;
-    const modoVenda = atual.modoVenda;
-    const podeVenderPokemon = atual.filtroPokemon;
-    if (modoVenda && !catalogoPublicoLido && Date.now() >= proximaConsultaCatalogo) {
-      void carregarCatalogo().then(mostrarCatalogo).catch(() => {});
-    }
     atualizarIndicador();
     const agora = Date.now();
     const devida = operacao => agora >= (atual.proximas.get(operacao) ?? 0) &&
       agora >= lerPrazo(chavePrazo(atual, operacao));
     const comprasDevidas = compras.filter(regra => devida(regra.id));
-    const lootDevido = modoVenda && devida("loot");
-    const pokemonDevido = podeVenderPokemon && devida("pokemon");
-    const precisaAbrirLoja = comprasDevidas.length || lootDevido || pokemonDevido;
-    if (!precisaAbrirLoja) {
-      if (modoVenda && !catalogo) informar("Aguardando o catálogo de loot.");
-      return;
-    }
+    const pokemonDevido = atual.filtroPokemon && devida("pokemon");
+    if (!comprasDevidas.length && !pokemonDevido) return;
     ocupada = true;
     try {
       await navigator.locks.request("multipoke-auto-loja", { ifAvailable: true }, async lock => {
@@ -1419,9 +1133,6 @@
             if (!continua() || !loja() || modal()) return;
             const rotulo = `Reposição de ${rotulosCompra[regra.tipo]}`;
             if (await operar(atual, regra.id, rotulo, INTERVALO_ESTOQUE, reservar => comprar(regra, atual.reserva, reservar)) === false) return;
-          }
-          if (lootDevido && continua() && loja() && !modal()) {
-            if (await operar(atual, "loot", "Venda de loot", INTERVALO_VENDA, reservar => vender(modoVenda, reservar)) === false) return;
           }
           if (pokemonDevido && continua() && loja() && !modal()) {
             await operar(atual, "pokemon", "Venda de Pokémon", INTERVALO_VENDA,
@@ -1434,7 +1145,7 @@
         });
       });
       if (sessao === atual) informar([...atual.avisos.values()].join(" · ") ||
-        (modoVenda && !catalogo ? "Aguardando o catálogo de loot." : "Aguardando reposição ou itens elegíveis para venda."));
+        "Aguardando reposição ou Pokémon elegíveis para venda.");
     } catch (erro) {
       if (sessao === atual) aguardar(`Aguardando a loja ficar disponível. ${erro?.message || ""}`.trim());
     } finally {
@@ -1447,10 +1158,7 @@
     if (treinadorConfigurado !== nome) {
       treinadorConfigurado = nome;
       estoqueLido = false;
-      estoqueLoot.clear();
-      estoqueLoot.clear();
       carregarCompras();
-      carregarRegras();
       for (const id of camposPokemon) {
         const controle = campo(id);
         const padrao = id === "pokemon-condicao" ? "e" : "";
@@ -1459,7 +1167,6 @@
       }
       const config = sessao?.treinador === nome ? sessao : null;
       campo("vender-pokemon").checked = Boolean(config?.filtroPokemon);
-      campo("modo-venda").value = config?.modoVenda ?? "";
       if (config) {
         for (const { tipo, id, minimo, qtd } of config.compras) {
           escolhasCompra.set(tipo, id);
@@ -1473,7 +1180,6 @@
           campo("pokemon-condicao").value = config.filtroPokemon.condicao;
         }
       }
-      if (catalogo) mostrarCatalogo();
     }
   }
 
@@ -1482,16 +1188,13 @@
     const nome = treinador();
     if (!nome) return;
     sincronizarTreinador(nome);
-    if (!catalogoPublicoLido && Date.now() >= proximaConsultaCatalogo) {
-      void carregarCatalogo().catch(() => {}).finally(mostrarCatalogo);
-    }
     const foco = interfaceLoja.activeElement ?? document.activeElement;
     if (!loja() && foco?.matches("input, select, textarea, [contenteditable='true']")) return;
     ocupada = true;
     try {
       await comLoja(true, jaAberta => {
         if (treinador() !== nome) return;
-        if (!jaAberta) abaLoja("loot");
+        if (!jaAberta) abaLoja("shop");
         mostrarEstoque();
         estoqueLido = true;
       });
@@ -1502,8 +1205,6 @@
     }
   }
 
-  campo("buscar-loot").addEventListener("input", mostrarCatalogo);
-  campo("modo-venda").addEventListener("change", mostrarCatalogo);
   campo("painel").addEventListener("toggle", () => {
     if (!campo("aba-loja").hidden) void atualizarEstoque();
     else if (!campo("aba-tierlist").hidden && campo("painel").open) void atualizarTierlist();
@@ -1531,9 +1232,6 @@
   }
   window.addEventListener("storage", event => {
     if (event.key === chavePainel) painel.hidden = event.newValue === "true";
-    if (!treinadorConfigurado || event.key !== chaveRegras()) return;
-    carregarRegras();
-    mostrarCatalogo();
   });
 
   campo("alternar").addEventListener("click", () => {
@@ -1546,11 +1244,6 @@
       minimo: campo(`${tipo}-min`).valueAsNumber,
       qtd: campo(`${tipo}-qtd`).valueAsNumber,
     })).filter(regra => regra.id);
-    const modoVenda = campo("modo-venda").value;
-    if (modoVenda === "marcados" && ![...regrasLoot].some(([chave, regra]) => catalogo?.has(chave) ? lootPermitido(chave, modoVenda)
-      : regra === "vender" || regra === "vender-acima-do-limite")) {
-      return informar("Marque os itens de loot que quer vender.");
-    }
     let filtroPokemon = null;
     if (campo("vender-pokemon").checked) {
       const entradaQualidade = campo("pokemon-qualidade").value.trim();
@@ -1563,14 +1256,14 @@
         return informar("Preencha pelo menos um limite válido para Pokémon. Qualidade até 1,70 ou IV de 6 a 193.");
       }
     }
-    if (!compras.length && !modoVenda && !filtroPokemon) return informar("Escolha uma reposição ou um modo de venda.");
+    if (!compras.length && !filtroPokemon) return informar("Escolha uma reposição ou ative a venda de Pokémon.");
     const reserva = campo("reserva").valueAsNumber;
     if ((compras.length && !inteiro(reserva, 0, 999_999_999)) ||
         !compras.every(compraValida)) {
       return informar("Confira os produtos, o estoque mínimo, a quantidade e a reserva.");
     }
-    definirSessao({ treinador: treinadorConfigurado, compras, modoVenda, filtroPokemon, reserva: compras.length ? reserva : 0 });
-    informar("Loja ativa. Reposição a cada 5 segundos e vendas a cada 30 segundos.");
+    definirSessao({ treinador: treinadorConfigurado, compras, filtroPokemon, reserva: compras.length ? reserva : 0 });
+    informar("Loja ativa. Reposição a cada 5 segundos e venda de Pokémon a cada 30 segundos.");
     void ciclo();
   });
 

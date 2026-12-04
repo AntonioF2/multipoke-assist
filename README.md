@@ -1,8 +1,12 @@
 # MultiPoke Assist
 
-O **MultiPoke Assist** é uma extensão para o Chrome que adiciona ao MultiPoke Idle um painel de suprimentos, vendas, hunts, Pokédex e ranks da equipe.
+O **MultiPoke Assist** é uma extensão para o Chrome que adiciona ao MultiPoke Idle um painel de suprimentos, venda de Pokémon, hunts, Pokédex e ranks da equipe.
 
-**Versão 1.6.1**
+**Versão 1.6.2**
+
+## O que mudou na 1.6.2
+
+A loja deixou de vender loot automaticamente. As configurações de reposição e os filtros de venda de Pokémon continuam disponíveis, inclusive ao retomar uma sessão que usava a venda de loot.
 
 ## O que mudou na 1.6.1
 
@@ -50,20 +54,6 @@ A cor no centro do indicador inspirado na Ultra Ball acompanha o estado da loja.
 
 Escolha no Auto Helper quais suprimentos o jogo usa. A reposição compra os produtos configurados dentro e fora de hunt, enquanto as regras por espécie, a bola padrão e as opções de cura seguem a configuração nativa. [Guia do Auto Helper](https://multipoke.io/pokepedia/guias/auto-helper)
 
-### Vender loot
-
-O valor do loot comum das hunts atuais é pago em Pokédollars no abate. A venda automática atende ao estoque existente que a Loja NPC aceita. A lista mostra primeiro os itens vendáveis em estoque, seguida das regras já salvas. Use a busca para consultar o restante do catálogo. [Guia de progressão](https://multipoke.io/pokepedia/guias/progressao)
-
-Em **Venda automática**, escolha **Somente marcados para venda** para vender apenas itens autorizados ou **Abaixo de 10.000 e itens marcados** para incluir loot elegível abaixo de 10.000 Pokédollars por unidade. Itens a partir de 10.000 exigem autorização individual.
-
-Em **Permissões de venda por item**, busque por nome ou ID e use **Permitir venda** ou **Bloquear venda**. O bloqueio vale em qualquer modo. Antes de vender, o MultiPoke Assist limpa a seleção anterior de loot e confere os itens do lote.
-
-A leitura acompanha os objetos de catálogo e inventário enviados pelo jogo, inclusive mensagens agrupadas e atualizações incrementais. O preço do inventário tem prioridade sobre o preço de referência do catálogo, como na loja nativa. O estoque vem do objeto do inventário e é conferido com o limite numérico da pilha na Loja NPC. A quantidade escolhida vem do controle numérico, e as permissões são associadas ao ID para preservar bloqueios mesmo quando o nome exibido muda. Recarregue o jogo após atualizar para receber os dados desde o início.
-
-A Pokepédia pública continua completando a lista de permissões, mas as operações aguardam os objetos válidos do jogo. A disponibilidade de obtenção do item não bloqueia a venda de estoque já existente. Somente loots com preço de NPC válido e listados nos controles de venda da loja entram no lote; itens sem preço continuam indisponíveis.
-
-Quando nenhum item puder entrar no lote, o status informa bloqueios, preços a partir de 10.000 sem autorização ou dados que ainda não puderam ser validados. A leitura não desmarca proteções individuais nem ativa um modo de venda que estava desligado.
-
 ### Vender Pokémon
 
 Expanda **Venda de Pokémon**, ative a opção e informe um limite de qualidade, de IV total ou ambos. Com dois limites, **E** exige que os dois sejam atendidos e **OU** exige pelo menos um. Os valores precisam estar abaixo dos limites.
@@ -72,7 +62,7 @@ Cada lote reúne até 20 Pokémon, com prioridade para capturas antigas. Qualida
 
 ### Funcionamento da loja
 
-A reposição é verificada a cada **5 segundos** e as vendas a cada **30 segundos** enquanto o jogo estiver disponível e a aba estiver visível. Compras de suprimentos, venda de loot e venda de Pokémon funcionam **dentro e fora de hunt**, inclusive no Centro Pokémon. A loja pode funcionar com o painel recolhido. A sessão é retomada ao recarregar a mesma aba com o mesmo treinador. Use **Pausar loja** para interromper as operações e editar as regras.
+A reposição é verificada a cada **5 segundos** e a venda de Pokémon a cada **30 segundos** enquanto o jogo estiver disponível e a aba estiver visível. Compras de suprimentos e venda de Pokémon funcionam **dentro e fora de hunt**, inclusive no Centro Pokémon. A loja pode funcionar com o painel recolhido. A sessão é retomada ao recarregar a mesma aba com o mesmo treinador. Use **Pausar loja** para interromper as operações e editar as regras.
 
 Saldo, preços, estoques e filtros de Pokémon vêm dos objetos recebidos pela conexão existente. O nome do treinador usa `online.trainerName` com prioridade sobre `trainer.name`, como na interface do jogo, inclusive nas atualizações incrementais. O observador acompanha o comando enviado pelos controles nativos e exige a resposta `command-result` com o mesmo `requestId`, além da atualização dos objetos, para concluir cada operação. Os textos dos avisos de sucesso não são usados como comprovante. Perda de conexão, lacunas nos snapshots e mudança de treinador suspendem as operações; pedidos sem confirmação mantêm a espera de segurança antes de nova tentativa.
 
@@ -134,7 +124,7 @@ O Assist atribui D = 1, C = 2, B = 3, A = 4, S = 5 e SS = 6. A média tem o mesm
 | `src/hunts/` | Análise, histórico, testes em caçada e troca automática do Grind |
 | `src/jogo/` | Acompanhamento do modo economia e fechamento de avisos |
 | `src/lives/` | Controle, gerenciamento e observação do player MultiPoke TV |
-| `src/loja/` | Painel, reposição, vendas e observadores de dados da loja |
+| `src/loja/` | Painel, reposição, venda de Pokémon e observação de dados da loja |
 | `src/pokemon/` | Melhorias da Pokédex e ranks da equipe |
 | `assets/` | Ícone Ultra Ball e sprite do Rayquaza Shiny |
 | `tests/` | Testes automatizados |
@@ -166,4 +156,4 @@ O projeto usa três números. O Chrome compara os componentes do manifesto em or
 
 Os dados de configuração e histórico são armazenados no navegador. [Política de privacidade](PRIVACIDADE.md)
 
-Os catálogos de itens, hunts e ranks vêm da Pokepédia do MultiPoke. Os dados de XP base, os ícones da equipe e da Pokédex e o sprite de Rayquaza Shiny de HeartGold e SoulSilver vêm da PokéAPI. [Pokepédia](https://multipoke.io/pokepedia/hunts) · [PokéAPI](https://pokeapi.co/) · [Sprites](https://github.com/PokeAPI/sprites)
+Os catálogos de hunts e ranks vêm da Pokepédia do MultiPoke. Os dados de XP base, os ícones da equipe e da Pokédex e o sprite de Rayquaza Shiny de HeartGold e SoulSilver vêm da PokéAPI. [Pokepédia](https://multipoke.io/pokepedia/hunts) · [PokéAPI](https://pokeapi.co/) · [Sprites](https://github.com/PokeAPI/sprites)

@@ -60,10 +60,12 @@ test("observa snapshots, deltas e somente os campos necessários à loja", () =>
   assert.equal(a.leituras.at(-1).trainer.pokedollars, 10000);
   assert.equal(a.leituras.at(-1).trainer.email, undefined);
   assert.equal(a.leituras.at(-1).online, undefined);
+  assert.equal(a.leituras.at(-1).inventory, undefined);
   a.socket.receber({ type: "snapshot-delta", baseWireSeq: 1, wireSeq: 2,
-    changes: [[["balls", 0, "quantity"], 50], [["collection", 0, "locked"], true]] });
+    changes: [[["balls", 0, "quantity"], 50], [["inventory", 0, "quantity"], 2], [["collection", 0, "locked"], true]] });
   assert.equal(a.leituras.at(-1).balls[0].quantity, 50);
   assert.equal(a.leituras.at(-1).collection[0].locked, true);
+  assert.equal(a.leituras.at(-1).inventory, undefined);
   a.socket.receber({ type: "snapshot-delta", baseWireSeq: 1, wireSeq: 3, changes: [] });
   assert.equal(a.leituras.at(-1), null, "uma lacuna invalida a leitura inteira");
   a.socket.receber({ type: "snapshot", wireSeq: 4, state: estado() });
@@ -75,9 +77,9 @@ test("a loja reconhece o treinador online e preenche os suprimentos sem trainer.
   const contexto = vm.createContext({ document: a.document, Event, treinador: () => "Ash",
     inteiro: (n, min, max) => Number.isSafeInteger(n) && n >= min && n <= max });
   // Exercita o mesmo recebimento e a mesma validação usados pelo painel isolado.
-  vm.runInContext(trecho("  let estadoLoja = null;", "  let estoqueLoot"), contexto);
+  vm.runInContext(trecho("  let estadoLoja = null;", "  let sessao = null;"), contexto);
   vm.runInContext(trecho('  document.addEventListener("multipoke:objetos-loja",', "  function carregarCompras("), contexto);
-  vm.runInContext(trecho("  function produto(", "  function pilha("), contexto);
+  vm.runInContext(trecho("  function produto(", "  function produtoPorId("), contexto);
   const online = estado();
   delete online.trainer.name;
   online.online = { trainerName: "Ash", accountId: "nao-copiar", trainerId: "nao-copiar" };
@@ -101,7 +103,7 @@ test("a loja reconhece o treinador online e preenche os suprimentos sem trainer.
     escrever: (no, mensagem) => { no.textContent = mensagem; },
     Option: class { constructor(text, value) { this.text = text; this.value = value; } } });
   vm.runInContext(trecho("  const saldo =", "  const treinador ="), contexto);
-  vm.runInContext(trecho("  function mostrarEstoque()", "  function atualizarRotuloLoot("), contexto);
+  vm.runInContext(trecho("  function mostrarEstoque()", "  function abaLoja("), contexto);
   contexto.mostrarEstoque();
   for (const [tipo, id] of [["bola", "ball:1"], ["pocao", "supply:2"], ["revive", "supply:4"]]) {
     assert.equal(seletores[tipo].options.length, 2, `${tipo}: inclui a opção de reposição`);
@@ -168,6 +170,9 @@ test("observa o comando nativo sem alterar bytes, retorno ou encaminhar outros d
   assert.deepEqual(a.socket.enviados, [comando]);
   assert.deepEqual(a.comandos, [{ type: "buy-ball", requestId: "pedido-1", ballId: 1, quantity: 50 }]);
   a.socket.send(JSON.stringify({ type: "chat", message: "privado", requestId: "chat-1" }));
+  const vendaAntiga = JSON.stringify({ type: "sell-loot-bulk", items: [{ itemId: 3, quantity: 5 }], requestId: "loot-1" });
+  a.socket.send(vendaAntiga);
+  assert.equal(a.socket.enviados.at(-1), vendaAntiga);
   assert.equal(a.comandos.length, 1);
   a.socket.receber({ type: "command-result", requestId: "pedido-1", ok: true, message: "Texto que pode mudar" });
   assert.deepEqual(a.resultados, [{ requestId: "pedido-1", ok: true }]);
@@ -180,11 +185,10 @@ function recibos(a, objetos = () => ({ trainer: { name: "Ash" } })) {
   return (reservar, disparar, esperado, atualizou = () => true) => contexto.comprovante(reservar, disparar, esperado, atualizou);
 }
 
-test("compra e ambas as vendas exigem comando exato e requestId correspondente, sem toast", async () => {
+test("compras e vendas de Pokémon exigem comando exato e requestId correspondente, sem toast", async () => {
   for (const esperado of [
     { type: "buy-ball", ballId: 1, quantity: 50 },
     { type: "buy-supply", supplyId: 2, quantity: 50 },
-    { type: "sell-loot-bulk", items: [{ itemId: 3, quantity: 5 }] },
     { type: "sell-pokemon-bulk", pokemonIds: ["p1", "p2"] },
   ]) {
     const a = ambiente();
@@ -234,7 +238,7 @@ test("preços, tipos e quantidades de produtos vêm dos objetos, sem leitura de 
   const dados = estado();
   const contexto = vm.createContext({ objetosDaLoja: () => dados,
     inteiro: (n, min, max) => Number.isSafeInteger(n) && n >= min && n <= max });
-  vm.runInContext(trecho("  function produto(", "  function pilha("), contexto);
+  vm.runInContext(trecho("  function produto(", "  function produtoPorId("), contexto);
   const bola = contexto.produto({ dataset: { shopRow: "ball:1" } });
   assert.equal(bola.tipo, "bola");
   assert.equal(bola.estoque, 0);
@@ -248,28 +252,19 @@ test("preços, tipos e quantidades de produtos vêm dos objetos, sem leitura de 
   assert.equal(contexto.produto({ dataset: { shopRow: "ball:1" } }), null);
 });
 
-test("loot cruza estoque numérico com o objeto e preserva preço e bloqueios de NPC", () => {
-  const dados = estado();
-  const metadados = new Map([["id:3", { preco: 90 }]]);
-  const controle = { dataset: { uiIntegerMax: "5" }, type: "number", valueAsNumber: 2 };
-  const linha = { querySelector: () => controle };
-  const caixa = { dataset: { lootSelect: "id:3" }, closest: () => linha };
-  const contexto = vm.createContext({ objetosDaLoja: () => dados, objetosLoot: metadados, texto: () => "Loot",
-    inteiro: (n, min, max) => Number.isSafeInteger(n) && n >= min && n <= max,
-    chaveLoot: id => id, catalogo: null });
-  vm.runInContext(trecho("  function pilha(", "  const seletorLoot"), contexto);
-  assert.equal(contexto.pilha(caixa).preco, 100, "o inventário tem prioridade sobre o catálogo");
-  assert.equal(contexto.pilha(caixa).qtd, 2);
-  dados.inventory[0].quantity = 6;
-  assert.equal(contexto.pilha(caixa), null, "não usa um controle com estoque desatualizado");
-  dados.inventory[0].quantity = 5;
-  for (const campo of ["evolutionStone", "shopBoost", "breedingPheromone"]) {
-    dados.inventory[0][campo] = true;
-    assert.equal(contexto.pilha(caixa), null);
-    delete dados.inventory[0][campo];
-  }
-  metadados.set("id:3", { preco: 90, bloqueado: true });
-  assert.equal(contexto.pilha(caixa), null);
+test("sessões antigas preservam compras e filtros de Pokémon e descartam o modo de venda de loot", () => {
+  const compras = [{ id: "ball:1", tipo: "bola", minimo: 10, qtd: 50 }];
+  const filtroPokemon = { qualidade: 1.2, iv: null, condicao: "e" };
+  const salva = { treinador: "Ash", compras, filtroPokemon, reserva: 100, modoVenda: "baratos" };
+  const contexto = vm.createContext({ sessionStorage: { getItem: () => JSON.stringify(salva) } });
+  vm.runInContext(trecho("  const QUALIDADE_LENDARIA", "  const formatar ="), contexto);
+  vm.runInContext(trecho("  function lerSessao()", "  function definirSessao("), contexto);
+  assert.deepEqual(JSON.parse(JSON.stringify(contexto.lerSessao())), {
+    treinador: "Ash", compras, filtroPokemon, reserva: 100,
+  });
+  salva.compras = [];
+  salva.filtroPokemon = null;
+  assert.equal(contexto.lerSessao(), null);
 });
 
 test("pedido incerto mantém uma espera compartilhada; confirmação libera o próximo", async () => {
@@ -310,25 +305,25 @@ test("filtros e proteções de Pokémon usam os objetos, inclusive fora da tela"
   assert.equal(contexto.pokemonDoObjeto("p1", { ...filtro, condicao: "ou" }), null);
 });
 
-test("o ciclo executa bolas, poções, revives, loot e Pokémon sem qualquer hunt", async () => {
+test("o ciclo repõe bolas, poções e revives e vende Pokémon fora de hunt", async () => {
   const chamadas = [];
   const atual = { treinador: "Ash", compras: [
     { id: "ball:1", tipo: "bola" }, { id: "supply:2", tipo: "pocao" }, { id: "supply:3", tipo: "revive" },
-  ], modoVenda: "baratos", filtroPokemon: {}, proximas: new Map(), avisos: new Map() };
+  ], filtroPokemon: {}, proximas: new Map(), avisos: new Map() };
   const contexto = vm.createContext({ sessao: atual, ocupada: false, document: { hidden: false },
     treinador: () => "Ash", jogoDisponivel: () => true, objetosDaLoja: () => ({}), sincronizarTreinador() {},
     trocaHunts: { emTroca: () => false }, modal: () => null, jogo: () => null,
     interfaceLoja: {}, performance: { now: () => 10000 }, ultimaInteracao: 0, interacoes: 0,
-    catalogo: {}, catalogoPublicoLido: true, atualizarIndicador() {}, chavePrazo: () => "", lerPrazo: () => 0,
+    atualizarIndicador() {}, chavePrazo: () => "", lerPrazo: () => 0,
     navigator: { locks: { request: async (nome, opcoes, callback) => callback({}) } },
     comLoja: async (aberta, callback) => callback(), loja: () => ({}),
     rotulosCompra: { bola: "bolas", pocao: "poções", revive: "revives" }, INTERVALO_ESTOQUE: 5000, INTERVALO_VENDA: 30000,
     operar: async (atual, id, rotulo, intervalo, executar) => executar(() => {}),
-    comprar: regra => chamadas.push(regra.tipo), vender: () => chamadas.push("loot"), venderPokemon: () => chamadas.push("pokemon"),
+    comprar: regra => chamadas.push(regra.tipo), venderPokemon: () => chamadas.push("pokemon"),
     lojaVisivel: () => false, informar() {}, campo: () => ({}),
     aguardar: mensagem => { throw new Error(mensagem); }, pausar: mensagem => { throw new Error(mensagem); },
   });
   vm.runInContext(trecho("  async function ciclo()", "  function sincronizarTreinador("), contexto);
   await contexto.ciclo();
-  assert.deepEqual(chamadas, ["bola", "pocao", "revive", "loot", "pokemon"]);
+  assert.deepEqual(chamadas, ["bola", "pocao", "revive", "pokemon"]);
 });

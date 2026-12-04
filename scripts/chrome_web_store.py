@@ -32,7 +32,6 @@ FILES = (
     "src/lives/observar-live.js",
     "src/loja/loja.js",
     "src/loja/objetos-loja.js",
-    "src/loja/objetos-loot.js",
     "src/pokemon/pokedex.js",
     "src/pokemon/tierlist.js",
 )
