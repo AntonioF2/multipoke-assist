@@ -375,7 +375,7 @@ function criarAnaliseHunts(campo, { texto, treinador, numero, formatar, trocaHun
   }
 
   function lerCacada() {
-    const cabecalho = document.querySelector('#hunt-header[aria-label="Hunt atual"]:not(.is-dungeon)');
+    const cabecalho = document.querySelector('#hunt-header:not(.is-dungeon):has(#hunt-header-state[data-active="true"])');
     const hunt = cabecalho && texto(cabecalho, "#hunt-header-name");
     const relogio = document.getElementById("hunt-clock")?.title;
     if (!hunt || !relogio) return;

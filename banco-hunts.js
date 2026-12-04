@@ -198,80 +198,52 @@ function exportarHistoricoHunts() {
 }
 
 function configurarPokedex(mensagem) {
-  const { treinador, id, acao } = mensagem;
-  if (typeof treinador !== "string" || !treinador.trim() || treinador.length > 120 ||
-      (acao !== "dex-listar" && (typeof id !== "string" || !/^[1-9]\d{0,5}$/.test(id)))) {
-    throw new Error("Treinador ou espécie inválidos.");
+  const { treinador, acao, categoria: tipo, ativa, revisao, token, especie, resultado } = mensagem;
+  if (typeof treinador !== "string" || !treinador.trim() || treinador.length > 120) {
+    throw new Error("Treinador inválido.");
   }
-  if (acao === "dex-listar") return transacaoHunts(["pokedex"], "readwrite", async transacao => {
-    const loja = transacao.objectStore("pokedex");
-    const regras = await pedidoHunts(loja.index("treinador").getAll(treinador));
-    for (const [indice, regra] of regras.entries()) {
-      if (!Array.isArray(regra.tipos) || regra.tipos.length <= 1) continue;
-      // Não escolhe um destino de pontos pelo jogador ao migrar a seleção antiga.
-      const atual = { ...regra, tipos: [], ativa: false, revisao: (regra.revisao ?? 0) + 1,
-        aviso: "Escolha apenas uma melhoria e ative novamente este Pokémon." };
-      await pedidoHunts(loja.put(atual));
-      regras[indice] = atual;
-    }
-    return regras;
-  });
+  const id = "global";
+  const tipos = ["capture", "loot", "shiny"];
   return transacaoHunts(["pokedex"], "readwrite", async transacao => {
     const loja = transacao.objectStore("pokedex");
-    const anterior = await pedidoHunts(loja.get([treinador, id]));
-    if (acao === "dex-remover") {
-      if (!anterior) return false;
-      if (mensagem.revisao !== anterior.revisao) throw new Error("A configuração mudou em outra aba. Tente novamente.");
-      if (anterior.ativa || anterior.pendente) throw new Error("Desative o Pokémon e aguarde a confirmação de melhorias antes de removê-lo.");
-      await pedidoHunts(loja.delete([treinador, id]));
-      return true;
-    }
-    if (acao === "dex-progresso") {
-      const p = mensagem.progresso;
-      if (!p || typeof p.registrado !== "boolean") throw new Error("Progresso da Pokédex inválido.");
-      let progresso = { registrado: p.registrado, data: Date.now() };
-      if (p.registrado) {
-        const campos = ["abates", "metaAnterior", "conquistados", "limite", "pontosLivres"];
-        if (campos.some(campo => !Number.isSafeInteger(p[campo]) || p[campo] < 0) ||
-            !p.limite || p.limite > 1000 || p.conquistados > p.limite || p.pontosLivres > p.limite || p.metaAnterior > p.abates ||
-            (p.proximaMeta === null ? p.conquistados !== p.limite :
-              !Number.isSafeInteger(p.proximaMeta) || p.proximaMeta <= p.abates || p.conquistados >= p.limite)) {
-          throw new Error("Progresso da Pokédex inválido.");
-        }
-        progresso = { ...progresso, ...Object.fromEntries([...campos, "proximaMeta"].map(campo => [campo, p[campo]])) };
+    let atual = await pedidoHunts(loja.get([treinador, id])) ??
+      { treinador, id, tipo: null, ativa: false, revisao: 0, pendente: null, aviso: "" };
+    const salvar = async mudanca => {
+      atual = { ...atual, ...mudanca, revisao: atual.revisao + 1 };
+      await pedidoHunts(loja.put(atual));
+      return atual;
+    };
+    if (acao === "dex-global-ler") {
+      if (atual.pendente && Date.now() - atual.pendente.data >= 30_000) {
+        return salvar({ ativa: false, pendente: null, aviso: "Melhoria sem confirmação. Confira o jogo antes de reativar." });
       }
-      if (!anterior) return null;
-      if (anterior.progresso?.registrado && (!p.registrado || p.abates < anterior.progresso.abates)) return anterior;
-      // Uma leitura não altera a ativação, os bônus autorizados ou a revisão da regra.
-      const regra = { ...anterior, progresso };
-      await pedidoHunts(loja.put(regra));
-      return regra;
+      return atual;
     }
-    let regra;
-    if (acao === "dex-configurar") {
-      const { nome, tipos, ativa, revisao } = mensagem;
-      if (typeof nome !== "string" || !nome || nome.length > 120 || typeof ativa !== "boolean" ||
-          !Array.isArray(tipos) || tipos.length > 1 || new Set(tipos).size !== tipos.length ||
-          tipos.some(tipo => !["capture", "loot", "shiny"].includes(tipo)) || (ativa && !tipos.length)) {
-        throw new Error("Configuração da Pokédex inválida.");
+    if (acao === "dex-global-configurar") {
+      if (typeof ativa !== "boolean" || (tipo !== null && !tipos.includes(tipo)) || (ativa && !tipo)) {
+        throw new Error("Escolha um bônus válido antes de ativar.");
       }
-      if (revisao !== (anterior?.revisao ?? 0)) throw new Error("A configuração mudou em outra aba. Tente novamente.");
-      if (anterior?.pendente && ativa) throw new Error("Aguarde a confirmação da melhoria antes de ativar ou editar.");
-      regra = { ...anterior, treinador, id, nome, tipos, ativa, aviso: anterior?.pendente ? "Confirmando a última melhoria." : "" };
-    } else if (acao === "dex-reservar") {
-      if (!anterior?.ativa || anterior.pendente || anterior.revisao !== mensagem.revisao ||
-          !Array.isArray(anterior.tipos) || anterior.tipos.length !== 1 ||
-          !anterior.tipos.includes(mensagem.categoria) || typeof mensagem.token !== "string" || mensagem.token.length > 80) return null;
-      regra = { ...anterior, pendente: { token: mensagem.token, data: Date.now() }, aviso: "Confirmando melhoria no jogo." };
-    } else if (acao === "dex-finalizar") {
-      if (!anterior?.pendente || anterior.pendente.token !== mensagem.token) return anterior ?? null;
-      if (typeof mensagem.confirmada !== "boolean") throw new Error("Confirmação inválida.");
-      regra = { ...anterior, pendente: null, ativa: mensagem.confirmada && anterior.ativa,
-        aviso: mensagem.confirmada ? "Última melhoria confirmada no jogo." : "Sem confirmação. Confira no jogo antes de reativar." };
-    } else throw new Error("Operação da Pokédex desconhecida.");
-    regra.revisao = (anterior?.revisao ?? 0) + 1;
-    await pedidoHunts(loja.put(regra));
-    return regra;
+      if (revisao !== atual.revisao) throw new Error("A configuração mudou em outra aba. Tente novamente.");
+      if (atual.pendente && (ativa || tipo !== atual.tipo)) throw new Error("Aguarde a confirmação da melhoria no jogo.");
+      return salvar({ ativa, tipo, aviso: atual.pendente ? atual.aviso : "" });
+    }
+    if (acao === "dex-global-reservar") {
+      if (!atual.ativa || atual.pendente || atual.revisao !== revisao || tipo !== atual.tipo ||
+          !tipos.includes(tipo) || typeof especie !== "string" || !/^[1-9]\d{0,5}$/.test(especie) ||
+          typeof token !== "string" || !token || token.length > 80) return null;
+      return salvar({ pendente: { token, especie, data: Date.now() }, aviso: "Confirmando melhoria no jogo." });
+    }
+    if (acao === "dex-global-finalizar") {
+      if (!atual.pendente || atual.pendente.token !== token) return atual;
+      if (!["confirmada", "cancelada", "incerta"].includes(resultado)) throw new Error("Confirmação inválida.");
+      return salvar({
+        pendente: null,
+        ativa: atual.ativa && resultado !== "incerta",
+        aviso: resultado === "incerta" ? "Melhoria sem confirmação. Confira o jogo antes de reativar."
+          : resultado === "confirmada" ? "Última melhoria confirmada no jogo." : "",
+      });
+    }
+    throw new Error("Operação da Pokédex desconhecida.");
   });
 }
 
@@ -281,7 +253,7 @@ chrome.runtime.onMessage.addListener((mensagem, remetente, responder) => {
 
   const { acao, chave, valor } = mensagem;
   async function executar() {
-    if (["dex-listar", "dex-configurar", "dex-reservar", "dex-finalizar", "dex-progresso", "dex-remover"].includes(acao)) return configurarPokedex(mensagem);
+    if (["dex-global-ler", "dex-global-configurar", "dex-global-reservar", "dex-global-finalizar"].includes(acao)) return configurarPokedex(mensagem);
     switch (acao) {
       case "ler-cache":
       case "salvar-cache": {

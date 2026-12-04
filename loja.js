@@ -192,52 +192,27 @@
       .rotulo-item .icone-interface { width: 14px; height: 14px; color: var(--amarelo); }
       #aba-hunts, #aba-troca, #aba-tierlist, #aba-pokedex { padding: 14px; }
       .dex-apresentacao { padding: 17px; border-radius: 12px; }
-      .dex-apresentacao > span, .tier-apresentacao > span { font-size: 9px; font-weight: 800;
+      .tier-apresentacao > span { font-size: 9px; font-weight: 800;
         letter-spacing: .14em; color: var(--amarelo); }
       .dex-apresentacao h3 { font-size: 19px; margin: 6px 0; }
       .dex-apresentacao p { margin: 0; font-size: 12px; color: var(--secundario); }
       #dex-treinador { display: block; margin-top: 12px; color: var(--secundario); }
-      #dex-busca { width: 100%; margin: 8px 0; }
-      #dex-resultados { display: grid; gap: 5px; max-height: 240px; overflow: auto; }
-      #dex-resultados:empty { display: none; }
-      .dex-resultado { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 9px;
-        border: 1px solid var(--borda); border-radius: 9px; background: var(--superficie); color: var(--texto); text-align: left; }
-      .dex-resultado:hover:not(:disabled) { background: var(--elevado); border-color: var(--borda-realce); }
-      .dex-resultado:disabled { color: var(--secundario); cursor: default; }
-      .dex-resultado small { color: var(--amarelo-claro); }
-      .dex-resultado img { width: 36px; height: 36px; image-rendering: pixelated; }
-      .dex-resultado span { flex: 1; }
-      #dex-regras { display: grid; gap: 12px; }
-      .dex-regra { padding: 12px; border: 1px solid var(--borda); border-radius: 12px; background: var(--superficie); }
-      .dex-regra[data-ativa="true"] { border-color: var(--borda-realce); box-shadow: inset 3px 0 var(--amarelo); }
-      .dex-regra-cabecalho { display: flex; gap: 8px; align-items: center; }
-      .dex-regra-cabecalho img { image-rendering: pixelated; flex: none; }
-      .dex-regra-cabecalho > div { flex: 1; min-width: 0; }
-      .dex-regra-cabecalho strong, .dex-regra-cabecalho small { display: block; overflow-wrap: anywhere; }
-      .dex-progresso { margin-top: 12px; padding: 10px; background: var(--controle); border: 1px solid var(--borda); border-radius: 9px; }
-      .dex-progresso > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10px; }
-      .dex-progresso > div span { color: var(--amarelo-claro); font-weight: 750; white-space: nowrap; }
-      .dex-progresso progress { display: block; width: 100%; height: 8px; margin: 7px 0; border: 0; border-radius: 8px;
-        overflow: hidden; background: var(--elevado); accent-color: var(--amarelo); }
-      .dex-progresso progress::-webkit-progress-bar { background: var(--elevado); border-radius: 8px; }
-      .dex-progresso progress::-webkit-progress-value { background: linear-gradient(90deg, var(--amarelo), #c69823); border-radius: 8px; }
-      .dex-progresso progress::-moz-progress-bar { background: var(--amarelo); border-radius: 8px; }
-      .dex-progresso small { display: block; font-size: 10px; overflow-wrap: anywhere; }
-      .dex-progresso.sem-dados > div { color: var(--secundario); }
-      .dex-alternar { border: 1px solid var(--borda); border-radius: 20px; padding: 7px 9px;
-        font-size: 11px; color: var(--secundario); background: var(--elevado); }
-      .dex-alternar[aria-pressed="true"] { background: var(--realce); color: var(--amarelo-claro); border-color: var(--borda-realce); }
-      .dex-regra-rodape { display: flex; justify-content: flex-end; margin-top: 8px; }
-      .dex-remover { padding: 5px 10px; border: 1px solid var(--borda); border-radius: 7px;
-        background: var(--controle); color: var(--erro); font-size: 11px; }
-      .dex-remover:hover:not(:disabled) { background: #34211d; border-color: #9a6359; }
-      .dex-regra fieldset { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 10px 0 0; margin: 8px 0 0;
-        border-top: 1px solid var(--borda); }
-      .dex-regra legend { font-size: 10px; color: var(--secundario); padding: 0 5px 0 0; }
-      .dex-regra label { display: flex; align-items: center; gap: 5px; font-size: 11px; margin: 0; }
-      .dex-regra input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--amarelo); }
-      .dex-regra-nota, .dex-vazio, #dex-status { margin: 10px 0 0; font-size: 11px; color: var(--secundario); line-height: 1.6; }
-      #dex-status { margin: 10px 0; }
+      #dex-global { margin-top: 8px; padding: 12px; border: 1px solid var(--borda);
+        border-radius: 12px; background: var(--superficie); }
+      #dex-global[data-ativa="true"] { border-color: var(--borda-realce); box-shadow: inset 3px 0 var(--amarelo); }
+      .dex-opcoes { padding: 0; gap: 6px; }
+      .dex-opcoes legend { margin-bottom: 8px; font-size: 12px; font-weight: 750; }
+      .dex-opcoes label { display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+        border: 1px solid var(--borda); border-radius: 7px; background: var(--controle); cursor: pointer; }
+      .dex-opcoes label:has(input:checked) { border-color: var(--borda-realce); color: var(--amarelo-claro); background: var(--realce); }
+      .dex-opcoes input { width: 16px; height: 16px; min-height: 0; margin: 0; accent-color: var(--amarelo); }
+      #dex-alternar { width: 100%; margin-top: 12px; padding: 9px 11px; border: 1px solid var(--amarelo-claro);
+        border-radius: 8px; background: var(--amarelo); color: var(--fundo); font-weight: 750; }
+      #dex-alternar:hover:not(:disabled) { background: var(--amarelo-claro); }
+      #dex-alternar[aria-pressed="true"] { background: var(--realce); border-color: var(--borda-realce); color: var(--amarelo-claro); }
+      #dex-alternar[aria-pressed="true"]:hover:not(:disabled) { border-color: var(--amarelo); }
+      #dex-alternar:disabled { background: var(--elevado); border-color: var(--borda); color: var(--secundario); cursor: default; }
+      #dex-status { margin: 10px 0 0; color: var(--secundario); font-size: 11px; line-height: 1.6; }
       #aba-hunts h3 { margin: 18px 0 9px; font-size: 13px; }
       .hunt-resumo { margin: 8px 0; padding: 12px; background: var(--superficie); border: 1px solid var(--borda); border-radius: 10px; }
       .hunt-resumo strong, .hunt-resumo span { display: block; }
@@ -546,7 +521,7 @@
       <section id="aba-troca" aria-labelledby="abrir-troca" hidden>
         <header class="secao-intro"><span class="secao-emblema">${icone("grind")}</span>
           <div><span class="sobrelinha">ROTA E EVOLUÇÃO</span><h2>Jornada automática</h2><p>Prepare o caminho para o próximo nível.</p></div></header>
-        <p>Prioriza sempre a hunt acessível de maior nível. Favoritas só desempatam entre hunts desse mesmo nível. Se a atual já estiver no nível máximo, permanece nela, sem trocar para uma inferior.</p>
+        <p>Prioriza a favorita acessível de maior nível a partir da hunt atual. Sem uma favorita nesse intervalo, sobe para a hunt acessível mais alta.</p>
         <button id="troca-alternar" type="button">Iniciar troca automática</button>
         <p id="troca-status" role="status">Troca automática desligada.</p>
         <p><small>Funciona em hunts regulares com a aba do jogo em foco. Aguarda pelo menos 5 minutos entre tentativas de entrada.</small></p>
@@ -559,14 +534,22 @@
         </section>
       </section>
       <section id="aba-pokedex" aria-labelledby="abrir-pokedex" hidden>
-        <div class="dex-apresentacao">${icone("dex")}<span>PROGRESSÃO · POR ESPÉCIE</span>
-          <h3>Domínio da Pokédex</h3><p>Escolha seus Pokémon e um bônus para melhorar em cada espécie.</p></div>
+        <div class="dex-apresentacao">${icone("dex")}
+          <h3>Domínio da Pokédex</h3>
+          <p>Escolha um único bônus para todas as espécies registradas com Pontos Dex livres.</p>
+        </div>
         <small id="dex-treinador">Aguardando um treinador.</small>
-        <input id="dex-busca" type="search" placeholder="Buscar Pokémon por nome ou número" aria-label="Buscar Pokémon para melhoria automática" autocomplete="off">
-        <div id="dex-resultados" aria-label="Resultados da busca"></div>
-        <p><small>Use os Pontos Dex da espécie em melhorias permanentes. Escolha um bônus e ative o Pokémon. Editar a opção exige nova ativação. Loot aumenta a chance de itens elegíveis, como stones e Feromônios.</small></p>
-        <p id="dex-status" role="status">Nenhum Pokémon é ativado por padrão.</p>
-        <div id="dex-regras"></div>
+        <div id="dex-global">
+          <fieldset class="dex-opcoes">
+            <legend>Bônus a melhorar</legend>
+            <label><input id="dex-shiny" type="radio" name="dex-bonus"> Shiny chance</label>
+            <label><input id="dex-capture" type="radio" name="dex-bonus"> Catch rate</label>
+            <label><input id="dex-loot" type="radio" name="dex-bonus"> Loot</label>
+          </fieldset>
+          <button id="dex-alternar" type="button" aria-pressed="false" disabled>Ativar melhorias</button>
+          <p id="dex-status" role="status">Escolha um bônus para ativar.</p>
+        </div>
+        <p><small>As melhorias são permanentes. Mudar de bônus pausa a automação até você ativar de novo.</small></p>
       </section>
       <section id="aba-tierlist" aria-labelledby="abrir-tierlist" hidden>
         <div class="tier-apresentacao">

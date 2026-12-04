@@ -76,18 +76,26 @@ test("o banco conserva o formato legado e nunca usa drops como renda em moedas",
   assert.equal((await c.exportarHistoricoHunts()).amostras.length, 2);
 });
 
-test("o Grind desempata na hunt mais alta e aguarda confirmação", async () => {
+test("o Grind lê grupos fechados e confirma a favorita elegível de maior nível", async () => {
   const campos = { "troca-status": {}, painel: { getRootNode: () => ({}) },
     "troca-alternar": { addEventListener: (evento, executar) => { campos.iniciar = executar; } } };
   const regioes = [{}];
   const menu = {};
   const acessiveis = {};
   let aberto = false;
+  let grupoAberto = false;
+  let aberturas = 0;
   let entrada;
-  const regioesSeletor = "#hunt-region-tabs button[role=tab]:not(:disabled)";
+  const grupo = {
+    dataset: { huntGroupToggle: "outras" },
+    getAttribute: atributo => atributo === "aria-expanded" ? String(grupoAberto) : null,
+    closest: () => null,
+    click: () => { grupoAberto = !grupoAberto; if (grupoAberto) aberturas++; },
+  };
   const nada = () => null;
-  const hunt = (slug, nivel, favorita) => ({
-    closest: nada, dataset: { locked: "false", teamBlocked: "false" },
+  const hunt = (slug, nivel, favorita, { grupo, bloqueada } = {}) => ({
+    dataset: { locked: "false", teamBlocked: String(Boolean(bloqueada)) },
+    closest: seletor => seletor === "[data-hunt-group]" && grupo ? { dataset: { huntGroup: grupo } } : null,
     querySelector: seletor => {
       if (seletor === "[data-hunt-slug]") return { dataset: { huntSlug: slug } };
       if (seletor === ".hunt-destination-name-copy") return { textContent: slug };
@@ -99,18 +107,22 @@ test("o Grind desempata na hunt mais alta e aguarda confirmação", async () => 
     navigator: trava, CSS: { escape: String }, performance: { now: () => 0 },
     document: {
       hidden: false, hasFocus: () => true, addEventListener() {}, getElementById: nada,
-      querySelectorAll: seletor => seletor === regioesSeletor ? regioes : [
-        hunt("origem", 5), hunt("intermediaria", 10, true), hunt("alta", 15), hunt("favorita", 15, true),
-      ],
+      querySelectorAll(seletor) {
+        if (seletor.startsWith("#hunt-region-tabs")) return regioes;
+        if (seletor.includes("data-hunt-group-toggle")) return grupoAberto ? [] : [grupo];
+        return [hunt("origem", 10), hunt("igual", 10, true), hunt("alta-sem-favorito", 20),
+          ...(grupoAberto ? [hunt("favorita", 15, true, { grupo: "outras" }),
+            hunt("bloqueada", 18, true, { grupo: "outras", bloqueada: true })] : [])];
+      },
       querySelector(seletor) {
         if (seletor.startsWith("#nav-hunt")) return { click: () => { aberto = true; } };
         if (seletor.startsWith("#drawer-close")) return { click: () => { aberto = false; } };
         if (seletor.includes("#hunt-menu:not")) return aberto ? menu : null;
         if (seletor.startsWith("#hunt-region-tabs")) return regioes[0];
         if (seletor.includes("hunt-tab-")) return acessiveis;
+        if (seletor.includes('data-hunt-group-toggle="outras"')) return grupo;
         if (seletor.includes("data-hunt-enter")) return { click: () => { entrada = seletor; } };
-        if (seletor.includes("Hunt atual") && !seletor.includes("body")) return {};
-        if (seletor === "#hunt-header-state") return { textContent: "CAÇANDO" };
+        if (seletor.includes('#hunt-header-state[data-active="true"]')) return {};
         return null;
       },
     },
@@ -122,6 +134,8 @@ test("o Grind desempata na hunt mais alta e aguarda confirmação", async () => 
   assert.equal(entrada, undefined);
   await grind.atualizar({ slug: "origem", segundos: 70 }, () => true);
   assert.match(entrada, /data-hunt-enter="favorita"/);
+  assert.equal(aberturas, 2);
+  assert.equal(grupoAberto, false);
   assert.equal(aberto, false);
   await grind.atualizar({ slug: "favorita", segundos: 1 }, () => true);
   assert.match(campos["troca-status"].textContent, /Troca confirmada/);

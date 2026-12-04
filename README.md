@@ -2,7 +2,7 @@
 
 O **MultiPoke Assist** reúne reposição de suprimentos, venda de loot e Pokémon, análise e troca de hunts, melhorias da Pokédex e ranks da equipe em uma extensão para o Chrome. Use o painel dentro do MultiPoke Idle para acessar as funções.
 
-**Versão 1.5.51**
+**Versão 1.6.0**
 
 ## Instalar ou atualizar
 
@@ -72,7 +72,7 @@ As janelas nativas de revisão ainda são conferidas pela interface, incluindo s
 ## Hunts
 
 - **Análise de hunts** compara até 12 áreas regulares por XP e renda bruta por abate. A estimativa considera o nível, os golpes da equipe, os encontros e os bônus de XP ativos. Com uma medição recente compatível, também estima o rendimento por hora. A renda bruta do catálogo reúne moedas e o pagamento do antigo loot comum. Os gastos com suprimentos, o valor de capturas e os itens especiais ficam à parte. Para VIP, a projeção usa o bônus total de XP da guilda quando o resumo do jogo está disponível. Você pode informar esse percentual para a sessão se a extensão não conseguir ler o resumo.
-- A aba **Grind** prioriza sempre a hunt regular acessível de **maior nível** no menu **Caçada**, considerando as regiões disponíveis e as restrições do time. Favoritas só desempatam entre destinos desse mesmo nível. Se a hunt atual já estiver no nível máximo, permanece nela. O Grind só solicita uma entrada para um nível superior ao atual: se a entrada no maior nível falhar, aguarda outra consulta sem escolher uma inferior. O nível e a disponibilidade do destino são conferidos novamente antes de entrar; se o nível atual não puder ser lido, a caçada é mantida. A troca aguarda o primeiro minuto da caçada, exige a aba em foco e respeita cinco minutos entre tentativas de entrada. Essa proteção é do Grind; os testes de análise continuam visitando hunts de outros níveis e retornando à origem.
+- A aba **Grind** percorre os grupos das regiões do menu **Caçada** e verifica o acesso do treinador e da equipe. Prioriza a favorita acessível de maior nível, incluindo uma favorita do mesmo nível da hunt atual. Sem favorita nesse intervalo, tenta a hunt acessível mais alta acima do nível atual. A troca aguarda o primeiro minuto da caçada, exige a aba em foco e respeita cinco minutos entre tentativas de entrada. Os testes de análise continuam podendo visitar hunts de outros níveis e retornar à origem.
 
 Com a análise aberta, a troca automática ou os testes ativos, a extensão registra medições em janelas de pelo menos cinco minutos com a mesma formação. A duração vem da diferença entre as leituras do relógio do **Registro da Caçada**, sem um cronômetro próprio de coleta. O histórico e a média das dez amostras mais recentes são consultados por treinador, Pokémon do time e hunt, sem separar por nível, golpes ou bônus. Subir de nível mantém a janela em andamento e as medições anteriores. Os ganhos reais continuam incluindo os boosts e bônus recebidos. Os níveis e golpes ainda entram nas estimativas teóricas de combate.
 
@@ -104,23 +104,27 @@ O botão oficial **Pausar transmissão** suspende a retomada automática naquela
 
 ## Melhorias automáticas da Pokédex
 
-Na aba **Pokédex**, busque uma espécie pelo nome ou número e clique em **Adicionar**. Marque **Shiny chance**, **Catch rate** ou **Loot** e clique em **Desativada** para ativar aquele Pokémon. Apenas um checkbox pode ficar marcado por espécie: marcar outro substitui a opção anterior, e desmarcar a opção escolhida deixa a espécie sem bônus selecionado. Cada espécie começa desativada e sem bônus marcados. O botão **Ativada** pausa apenas aquela espécie; alterar o bônus também a desativa até uma nova ativação explícita. Configurações antigas com vários bônus são desmarcadas e desativadas para você escolher uma única melhoria; confirmações pendentes e o progresso são preservados.
+Na aba **Pokédex**, escolha **Shiny chance**, **Catch rate** ou **Loot** e clique em **Ativar melhorias**. Uma única regra vale para todas as espécies registradas do treinador com Pontos Dex livres, inclusive as que forem registradas depois. A configuração começa desligada. **Pausar melhorias** interrompe novos gastos. Trocar o bônus exige ativar de novo.
 
-O botão **Remover** aparece nos Pokémon desativados e exclui sua configuração da lista do Assist. Espere a confirmação de qualquer melhoria pendente antes de remover. Você pode adicionar a espécie novamente pela busca; ela volta desativada e sem bônus marcados. O registro e as melhorias já adquiridas no jogo são preservados.
+O Assist consulta **Pontos livres** na Pokédex do jogo e processa as espécies em rodízio. Cada melhoria gasta um ponto da própria espécie, respeita o teto conjunto de 6% e é confirmada pela redução do saldo de Pontos Dex e pelo aumento do bônus escolhido. Uma solicitação sem confirmação pausa a automação. Confira a Pokédex do jogo antes de reativar.
 
-A automação usa somente os Pontos Dex livres da própria espécie, pelo botão de melhoria da Pokédex do jogo, exclusivamente no bônus selecionado. Espécies ativas são consultadas em rodízio. Sem pontos ou com o registro bloqueado, aguarda. Cada melhoria é confirmada pelo aumento do bônus antes de gastar outro ponto. Se a confirmação falhar ou a conexão cair durante o gasto, a espécie é pausada; confira o resultado no jogo antes de reativar. Solicitações pendentes também são protegidas após recarregar a página ou reiniciar o navegador.
-
-Cada Pokémon configurado mostra uma **barra até o próximo Ponto Dex**, com abates acumulados, próxima meta, abates restantes e pontos livres. O percentual representa a etapa entre a meta anterior e a próxima, usando as metas exibidas pelo jogo. Ao completar todas, a barra indica **Domínio concluído**. Sem leitura válida, a interface informa que está aguardando dados ou que a espécie ainda não foi registrada, sem inventar progresso.
-
-Com a aba Pokédex do Assist aberta, o progresso é consultado em rodízio, inclusive para espécies desativadas, quando o jogo estiver livre e em foco. Cada leitura fica salva por treinador no IndexedDB e exibe o horário da última atualização; registros com pelo menos 30 segundos são elegíveis a nova consulta. Ler o progresso não ativa melhorias nem altera os bônus marcados. A Pokédex nativa já aberta também pode fornecer o progresso sem navegação adicional.
-
-As opções e ativações ficam no IndexedDB, separadas por treinador. Funcionam com o painel oculto e com a loja desligada, enquanto o jogo estiver em foco e livre de menus e diálogos; o Assist abre e fecha a Pokédex brevemente para conferir ou aplicar uma melhoria. O bloqueio compartilhado evita sobreposição com a loja, o Grind e as leituras de hunts. A extensão não aplica melhorias em espécies desativadas nem em bônus não marcados. Melhorias são permanentes e os três bônus compartilham o limite de 6% por espécie. Loot melhora a chance de itens elegíveis, como stones e Feromônios. O pagamento em Pokédollars segue as regras da hunt. [Guia da Pokédex](https://multipoke.io/pokepedia/guias/pokedex)
+A escolha fica no IndexedDB por treinador. As configurações individuais antigas ficam no banco local e a regra global precisa ser ativada explicitamente. Com a automação ativa, o jogo precisa estar em foco, livre de menus e diálogos. [Guia da Pokédex](https://multipoke.io/pokepedia/guias/pokedex)
 
 ## Ranks da equipe
 
 A aba **Tierlist** mostra o rank médio do time, os ranks individuais e os links para as fichas de cada integrante. O link para o catálogo oficial abre a busca e os filtros por espécie e rank da Pokepédia. [Catálogo de Pokémon](https://multipoke.io/pokepedia/pokemon)
 
 O Assist atribui D = 1, C = 2, B = 3, A = 4, S = 5 e SS = 6. A média tem o mesmo peso por integrante e arredonda 0,5 para cima. Por exemplo, S + A + B resulta em A. O resultado aguarda a identificação de todos os integrantes e inclui os Pokémon desmaiados que continuam na equipe.
+
+## Versionamento
+
+O `manifest.json` é a referência da versão distribuída. A versão no README deve ser igual à do manifesto. Cada versão distribuída recebe uma tag `vMAJOR.MINOR.PATCH` no commit correspondente e seu número é reservado àquele pacote.
+
+- **PATCH** para correções e ajustes visuais compatíveis.
+- **MINOR** para recursos novos ou mudanças relevantes de funcionalidade que preservem a compatibilidade dos dados. Reinicie o PATCH em zero.
+- **MAJOR** para mudanças incompatíveis com dados ou integrações suportados. Reinicie MINOR e PATCH em zero.
+
+O projeto usa três números. O Chrome compara os componentes do manifesto em ordem numérica. [Versionamento semântico](https://semver.org/lang/pt-BR/) · [Versão no manifesto do Chrome](https://developer.chrome.com/docs/extensions/reference/manifest/version)
 
 ## Privacidade e créditos
 

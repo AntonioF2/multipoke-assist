@@ -30,14 +30,19 @@ def version_parts(version):
 
 def package(output):
     manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
-    version_parts(manifest["version"])
+    version = manifest["version"]
+    version_parts(version)
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    versoes_documentadas = re.findall(r"^\*\*Versão (\S+)\*\*$", readme, re.MULTILINE)
+    if versoes_documentadas != [version]:
+        raise ValueError(f"O README deve declarar a versão {version}, igual à do manifesto.")
     # A loja atribui o ID. A chave local preserva a identidade de instalações existentes.
     manifest.pop("key", None)
     with ZipFile(output, "w", ZIP_DEFLATED) as archive:
         archive.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
         for filename in FILES:
             archive.write(ROOT / filename, filename)
-    print(f"Pacote {manifest['version']} criado em {output}.")
+    print(f"Pacote {version} criado em {output}.")
 
 
 def request(url, token, data=None, content_type=None):

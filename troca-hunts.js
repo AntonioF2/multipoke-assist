@@ -47,8 +47,7 @@ function criarTrocaHunts(campo, { formatar, treinador, podeInteragir }) {
     return podeInteragir() && document.hasFocus() && !document.hidden &&
       performance.now() - ultimaInteracao >= 3000 &&
       !foco?.matches("input, select, textarea, [contenteditable='true']") &&
-      jogo('#game-shell:not([inert]) #hunt-header[aria-label="Hunt atual"]:not(.is-dungeon)') &&
-      jogo("#hunt-header-state")?.textContent.trim() === "CAÇANDO" &&
+      jogo('#game-shell:not([inert]) #hunt-header:not(.is-dungeon) #hunt-header-state[data-active="true"]:not([hidden])') &&
       !jogo("body.pvp-mode, #drawer.open, dialog[open], #connection-screen:not([hidden]), " +
         "#starter-overlay:not([hidden]), #hunt-map-overlay:not([hidden]), #analyzer-insight:not([hidden]), " +
         "#party-members [data-fainted='true'], #party-members [data-recovering='true']");
@@ -58,7 +57,7 @@ function criarTrocaHunts(campo, { formatar, treinador, podeInteragir }) {
     const hunts = [];
     const lista = document.querySelectorAll("#hunt-list .hunt-destination");
     for (const cartao of lista) {
-      if (cartao.closest("[data-safari-activity]")) continue;
+      if (cartao.closest("[hidden], [data-safari-activity]")) continue;
       const slug = cartao.querySelector("[data-hunt-slug]")?.dataset.huntSlug;
       const nome = cartao.querySelector(".hunt-destination-name-copy")?.textContent.trim();
       const rotuloNivel = cartao.querySelector(".hunt-destination-level")?.textContent.trim().match(/^LV\. (\d+|\d{1,3}(?:\.\d{3})+)$/)?.[1];
@@ -66,9 +65,39 @@ function criarTrocaHunts(campo, { formatar, treinador, podeInteragir }) {
       if (!slug || !nome || !Number.isSafeInteger(nivel) || nivel < 0) continue;
       const favorita = Boolean(cartao.querySelector('[data-hunt-favorite][aria-pressed="true"]'));
       const acessivel = cartao.dataset.locked === "false" && cartao.dataset.teamBlocked === "false";
-      hunts.push({ slug, nome, nivel, favorita, regiao, acessivel });
+      const grupo = cartao.closest("[data-hunt-group]")?.dataset.huntGroup;
+      hunts.push({ slug, nome, nivel, favorita, regiao, grupo, acessivel });
     }
     return hunts;
+  }
+
+  const seletorGrupos = "#hunt-list button[data-hunt-group-toggle]:not(:disabled)";
+  const grupoPorId = grupo => jogo(`${seletorGrupos}[data-hunt-group-toggle="${CSS.escape(grupo)}"]`);
+
+  function abrirGrupo(grupo) {
+    const botao = grupoPorId(grupo);
+    if (botao?.getAttribute("aria-expanded") !== "false") return;
+    botao.click();
+    return () => {
+      const atual = grupoPorId(grupo);
+      if (atual?.getAttribute("aria-expanded") === "true") atual.click();
+    };
+  }
+
+  function lerRegiao(regiao) {
+    const fechados = [...document.querySelectorAll(`${seletorGrupos}[aria-expanded="false"]`)]
+      .filter(botao => !botao.closest("[data-safari-activity]"))
+      .map(botao => botao.dataset.huntGroupToggle);
+    const restaurar = [];
+    try {
+      for (const grupo of fechados) {
+        const fechar = abrirGrupo(grupo);
+        if (fechar) restaurar.push(fechar);
+      }
+      return lerHunts(regiao);
+    } finally {
+      for (const fechar of restaurar.reverse()) fechar();
+    }
   }
 
   function comHuntsDisponiveis(executar) {
@@ -120,23 +149,33 @@ function criarTrocaHunts(campo, { formatar, treinador, podeInteragir }) {
       restaurar.push(() => selecionarRegiao(regiaoAnterior));
       const hunts = [...regioes].flatMap(regiao => {
         selecionarRegiao(regiao);
-        return lerHunts(regiao);
+        return lerRegiao(regiao);
       });
       return executar(hunts.filter(hunt => hunt.acessivel), (hunt, conferir = () => true) => {
         selecionarRegiao(hunt.regiao);
-        const disponivel = () => {
-          const atual = lerHunts(hunt.regiao).find(item => item.slug === hunt.slug);
-          return atual?.acessivel && conferir(atual);
-        };
-        if (!disponivel()) return false;
-        const slug = CSS.escape(hunt.slug);
-        const seletor = `#hunt-list button[data-hunt-enter="${slug}"]:not(:disabled):not([aria-disabled="true"])`;
-        if (!jogo(seletor)) jogo(`#hunt-list button[data-hunt-slug="${slug}"]`)?.click();
-        const entrar = menu() && jogo(seletor);
-        if (!entrar || !disponivel()) return false;
-        entrar.click();
-        proximaTroca = Date.now() + INTERVALO_TROCA;
-        return true;
+        const fecharGrupo = hunt.grupo && abrirGrupo(hunt.grupo);
+        let solicitada = false;
+        try {
+          const disponivel = () => {
+            const atual = lerHunts(hunt.regiao).find(item => item.slug === hunt.slug);
+            return atual?.acessivel && conferir(atual);
+          };
+          if (!disponivel()) return false;
+          const slug = CSS.escape(hunt.slug);
+          const seletor = `#hunt-list button[data-hunt-enter="${slug}"]:not(:disabled):not([aria-disabled="true"])`;
+          if (!jogo(seletor)) jogo(`#hunt-list button[data-hunt-slug="${slug}"]`)?.click();
+          const entrar = menu() && jogo(seletor);
+          if (!entrar || !disponivel()) return false;
+          entrar.click();
+          solicitada = true;
+          proximaTroca = Date.now() + INTERVALO_TROCA;
+          return true;
+        } finally {
+          if (fecharGrupo) {
+            if (solicitada) restaurar.push(fecharGrupo);
+            else fecharGrupo();
+          }
+        }
       }, hunts);
     } finally {
       for (const restaurarFiltro of restaurar.reverse()) restaurarFiltro();
@@ -146,24 +185,28 @@ function criarTrocaHunts(campo, { formatar, treinador, podeInteragir }) {
   }
 
   function procurarHunt(slugAtual) {
-    return comHuntsDisponiveis((hunts, entrar, todas) => {
+    const resultado = comHuntsDisponiveis((hunts, entrar, todas) => {
       const atual = todas.find(hunt => hunt.slug === slugAtual);
       if (!atual) {
         informar("Não foi possível confirmar o nível da hunt atual. Mantendo a caçada até a próxima leitura.");
-        return;
+        return null;
       }
-      const maiorNivel = Math.max(atual.nivel, ...hunts.map(hunt => hunt.nivel));
-      if (atual.nivel === maiorNivel) {
-        informar(`Você já está em ${atual.nome} (Lv. ${formatar(atual.nivel)}). Mantendo a hunt de maior nível.`);
-        return;
+      const favoritas = hunts.filter(hunt => hunt.favorita && hunt.nivel >= atual.nivel);
+      const candidatas = favoritas.length ? favoritas : hunts.filter(hunt => hunt.nivel > atual.nivel);
+      const maiorNivel = Math.max(atual.nivel, ...candidatas.map(hunt => hunt.nivel));
+      const melhores = candidatas.filter(hunt => hunt.nivel === maiorNivel);
+      if (!melhores.length || melhores.some(hunt => hunt.slug === slugAtual)) {
+        informar(`Mantendo ${atual.nome} (Lv. ${formatar(atual.nivel)}).`);
+        return null;
       }
-      const candidatas = hunts.filter(hunt => hunt.nivel === maiorNivel)
-        .sort((a, b) => Number(b.favorita) - Number(a.favorita));
-      for (const hunt of candidatas) {
-        if (entrar(hunt, leitura => leitura.nivel === maiorNivel && leitura.nivel > atual.nivel)) return hunt;
+      for (const hunt of melhores) {
+        if (entrar(hunt, leitura => leitura.nivel === maiorNivel && (!hunt.favorita || leitura.favorita))) return hunt;
       }
       informar(`Aguardando entrada em uma hunt de nível ${formatar(maiorNivel)}. Mantendo a caçada atual.`);
+      return null;
     });
+    if (resultado === undefined) informar("Aguardando o menu Caçada ficar disponível.");
+    return resultado;
   }
 
   function reservarTestes(ativa) {
@@ -186,7 +229,7 @@ function criarTrocaHunts(campo, { formatar, treinador, podeInteragir }) {
   }
 
   function listarParaTeste(confirmarContexto) {
-    return operarTeste(() => comHuntsDisponiveis(hunts => hunts.map(({ regiao, acessivel, ...hunt }) => hunt)), confirmarContexto);
+    return operarTeste(() => comHuntsDisponiveis(hunts => hunts.map(({ slug, nome, nivel, favorita }) => ({ slug, nome, nivel, favorita }))), confirmarContexto);
   }
 
   function entrarParaTeste(slug, confirmarContexto) {
